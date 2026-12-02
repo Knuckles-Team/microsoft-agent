@@ -1539,6 +1539,7 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
 
         try:
             request_config = self.client.privacy.subject_rights_requests.to_get_request_configuration()
+            # timeout handled by client default
             request_config.options.append(
                 ResponseHandlerOption(NativeResponseHandler())
             )
@@ -1585,6 +1586,7 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
         try:
             srr = graph_model_from_dict(data, SubjectRightsRequest)
             request_config = self.client.privacy.subject_rights_requests.to_post_request_configuration()
+            # timeout handled by client default
             request_config.options.append(
                 ResponseHandlerOption(NativeResponseHandler())
             )

@@ -1,4 +1,5 @@
 import time
+import uuid
 from unittest.mock import MagicMock, patch
 
 import pytest
@@ -287,7 +288,7 @@ def test_logout_and_account_management(mock_keyring, mock_msal):
     auth.token_cache.has_state_changed = True
     auth.token_cache.serialize.return_value = "cache_data"
     auth.selected_account_id = "some_id"
-    auth.access_token = "some_token"
+    auth.access_token = f"generated-token-{uuid.uuid4().hex}"
 
     auth.save_token_cache()
     auth.save_selected_account()
