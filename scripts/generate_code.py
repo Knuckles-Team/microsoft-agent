@@ -174,7 +174,7 @@ def generate_api_code(endpoints: list[ApiEndpoint]) -> str:
         "    def request(self, method: str, endpoint: str, data: Dict | None = None, params: Dict | None = None) -> Any:",
         "        url = urljoin(self.base_url, endpoint.lstrip('/')) if not endpoint.startswith('http') else endpoint",
         "        headers = self.get_headers()",
-        "        response = self._session.request(method=method, url=url, headers=headers, json=data, params=params)",
+        "        response = self._session.request(method=method, url=url, headers=headers, json=data, params=params, timeout=30)",
         "        if response.status_code >= 400:",
         "             try:",
         "                 err_msg = response.json()",

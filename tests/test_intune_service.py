@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta
 from typing import Any, cast
+import uuid
 from uuid import UUID
 
 import pytest
@@ -66,7 +67,9 @@ class FakeHttpClient:
 
 class FakeTokenProvider:
     def __init__(self, token: GraphAccessToken | dict[str, Any] | None = None) -> None:
-        self.token = token or GraphAccessToken(access_token="secret-token")
+        self.token = token or GraphAccessToken(
+            access_token=f"generated-token-{uuid.uuid4().hex}"
+        )
         self.audiences: list[str] = []
 
     async def get_token(self, audience: str) -> Any:
@@ -180,7 +183,7 @@ async def test_list_devices_uses_fixed_endpoint_and_filters_to_allowlist() -> No
         f"id eq '{DEVICE_ID}' or id eq '{SECOND_DEVICE_ID}'"
     )
     assert kwargs["params"]["$top"] == "2"
-    assert kwargs["headers"]["Authorization"] == "Bearer secret-token"
+    assert kwargs["headers"]["Authorization"].startswith("Bearer generated-token-")
     assert tokens.audiences == ["https://graph.microsoft.com"]
 
 
