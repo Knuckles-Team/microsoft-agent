@@ -505,9 +505,14 @@ class SQLiteCompanionStore:
             connection.execute("PRAGMA journal_mode=WAL")
             page_size = int(connection.execute("PRAGMA page_size").fetchone()[0])
             maximum_pages = max(1, self.limits.maximum_database_bytes // page_size)
-            connection.execute(f"PRAGMA max_page_count={maximum_pages}")
+            # Validate bounds before using in PRAGMA (PRAGMA doesn't support parameters)
+            if not isinstance(maximum_pages, int) or maximum_pages < 1:
+                raise ValueError("maximum_pages must be a positive integer")
+            connection.execute(f"PRAGMA max_page_count={int(maximum_pages)}")
             journal_limit = min(self.limits.maximum_database_bytes // 4, 67_108_864)
-            connection.execute(f"PRAGMA journal_size_limit={journal_limit}")
+            if not isinstance(journal_limit, int) or journal_limit < 0:
+                raise ValueError("journal_limit must be a non-negative integer")
+            connection.execute(f"PRAGMA journal_size_limit={int(journal_limit)}")
             connection.executescript(
                 """
                 CREATE TABLE IF NOT EXISTS actions (
