@@ -22,6 +22,7 @@ Owned: `microsoft_agent/windows_runtime.py` (`build_client_tls_context`), its tw
 ## Delivery mapping
 
 Component: microsoft-agent connector
+Part: conn.business.microsoft-agent — microsoft-agent
 
 Code: ../../microsoft_agent/__init__.py
 

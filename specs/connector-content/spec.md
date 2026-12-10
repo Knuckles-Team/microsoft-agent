@@ -9,6 +9,7 @@ The `microsoft-mcp` server serves its packaged skills, prompts and ontology to a
 ## Delivery mapping
 
 Component: microsoft-agent connector
+Part: conn.business.microsoft-agent — microsoft-agent
 
 Code: ../../microsoft_agent/__init__.py
 
