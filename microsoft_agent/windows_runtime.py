@@ -163,7 +163,7 @@ class PyWin32OfficeAutomation:
         try:
             import pythoncom
             import win32com.client
-        except ImportError as exc:  # pragma: no cover - Windows-only dependency
+        except ImportError as exc:  # Windows-only dependency
             raise ImportError(
                 "Install pywin32 to enable Office COM automation"
             ) from exc
@@ -255,7 +255,7 @@ class PyWin32ServiceManager:
         _require_windows("Windows service control")
         try:
             import win32serviceutil
-        except ImportError as exc:  # pragma: no cover - Windows-only dependency
+        except ImportError as exc:  # Windows-only dependency
             raise ImportError("Install pywin32 to control Windows services") from exc
         self._service = win32serviceutil
 
@@ -280,7 +280,7 @@ class PyWin32ClipboardAdapter:
         try:
             import win32clipboard
             import win32con
-        except ImportError as exc:  # pragma: no cover - Windows-only dependency
+        except ImportError as exc:  # Windows-only dependency
             raise ImportError(
                 "Install pywin32 to access the Windows clipboard"
             ) from exc
@@ -313,7 +313,7 @@ class WindowsToastNotificationAdapter:
         _require_windows("Windows notifications")
         try:
             from win10toast import ToastNotifier
-        except ImportError as exc:  # pragma: no cover - optional dependency
+        except ImportError as exc:  # optional dependency
             raise ImportError(
                 "Install win10toast to show Windows notifications"
             ) from exc
@@ -1067,13 +1067,13 @@ class OutboundRelayWorker:
     ) -> CompanionActionResult:
         identity = self._executor.device.identity
         if delivery.device_id != identity.device_id:
-            return self._executor._rejected(  # noqa: SLF001 - worker owns executor
+            return self._executor._rejected(  # worker owns executor
                 delivery.request,
                 "identity_mismatch",
                 "Relay delivery targeted a different device",
             )
         if delivery.expected_device_identity != identity:
-            return self._executor._rejected(  # noqa: SLF001 - worker owns executor
+            return self._executor._rejected(  # worker owns executor
                 delivery.request,
                 "identity_mismatch",
                 "Relay delivery identity did not match local identity",
@@ -1081,7 +1081,7 @@ class OutboundRelayWorker:
         kind = CompanionActionKind(delivery.request.action.kind)
         local_policy = self._executor.local_policies.get(kind)
         if local_policy is None or delivery.policy != local_policy:
-            return self._executor._rejected(  # noqa: SLF001 - worker owns executor
+            return self._executor._rejected(  # worker owns executor
                 delivery.request,
                 "policy_mismatch",
                 "Controller policy did not match the device-local policy",
@@ -1264,7 +1264,7 @@ def _installed_windows_software() -> list[dict[str, str]]:
         return []
     try:
         import winreg
-    except ImportError:  # pragma: no cover - part of CPython on Windows
+    except ImportError:  # part of CPython on Windows
         return []
     roots = (
         r"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall",

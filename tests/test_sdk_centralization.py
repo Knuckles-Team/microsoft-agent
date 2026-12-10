@@ -87,9 +87,9 @@ async def test_graph_fragment_failure_surfaces_status_after_sdk_retries(
     service = GraphFileService(
         GraphFileSettings(max_retries=2),
         _NoToken(),
-        transport,  # type: ignore[arg-type]
+        transport,
     )
     with pytest.raises(GraphFileServiceError) as caught:
-        await service._upload_fragment(UPLOAD_URL, b"abc", 0, 2, 3)  # noqa: SLF001
+        await service._upload_fragment(UPLOAD_URL, b"abc", 0, 2, 3)
     assert caught.value.status_code == 500
     assert len(calls) == 3

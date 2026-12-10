@@ -24,8 +24,8 @@ from microsoft_agent.windows_control_plane import (
 
 try:  # Optional for library-only installs.
     import uvicorn
-except ImportError:  # pragma: no cover - exercised by minimal installations
-    uvicorn = None  # type: ignore[assignment]
+except ImportError:  # exercised by minimal installations
+    uvicorn = None
 
 _MAXIMUM_CONFIG_BYTES = 4 * 1024 * 1024
 
@@ -178,7 +178,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 2
 
 
-if __name__ == "__main__":  # pragma: no cover - exercised by CLI smoke tests
+if __name__ == "__main__":  # exercised by CLI smoke tests
     raise SystemExit(main())
 
 

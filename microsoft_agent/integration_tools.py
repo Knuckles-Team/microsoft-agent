@@ -229,7 +229,7 @@ def clear_integration_client_caches() -> None:
             transport = _managed_transports.pop()
             try:
                 transport.close()
-            except Exception as exc:  # pragma: no cover - defensive shutdown path
+            except Exception as exc:  # defensive shutdown path
                 failures.append(exc)
     finally:
         _document_service.cache_clear()

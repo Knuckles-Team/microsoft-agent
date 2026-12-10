@@ -624,7 +624,7 @@ async def test_http_outbound_transport_serializes_poll_and_ack_without_network()
         companion_version="test",
         capabilities=frozenset({CompanionActionKind.SYSTEM_INVENTORY}),
     )
-    transport._opener = fake  # type: ignore[assignment]
+    transport._opener = fake
 
     batch = await transport.poll(
         _identity(), cursor=None, maximum_actions=3, wait_seconds=0
@@ -657,7 +657,7 @@ async def test_http_outbound_transport_normalizes_http_failures() -> None:
         FakeTokenProvider(),
         timeout_seconds=5,
     )
-    transport._opener = fake  # type: ignore[assignment]
+    transport._opener = fake
 
     with pytest.raises(WindowsRuntimeError, match="HTTP 403"):
         await transport.poll(
@@ -697,7 +697,7 @@ def _service_certificate(tmp_path: Path) -> tuple[Path, Path, str]:
         )
     )
     key_path.chmod(0o600)
-    thumbprint = certificate.fingerprint(hashes.SHA1()).hex().upper()  # noqa: S324
+    thumbprint = certificate.fingerprint(hashes.SHA1()).hex().upper()
     return certificate_path, key_path, thumbprint
 
 

@@ -28,17 +28,17 @@ try:
     from docx import Document as _DocxDocument
     from docx.enum.text import WD_ALIGN_PARAGRAPH as _WordAlignment
     from docx.shared import Pt as _DocxPoints
-except ImportError:  # pragma: no cover - exercised by monkeypatch in tests
-    _DocxDocument = None  # type: ignore[assignment]
-    _WordAlignment = None  # type: ignore[assignment,misc]
-    _DocxPoints = None  # type: ignore[assignment,misc]
+except ImportError:  # exercised by monkeypatch in tests
+    _DocxDocument = None
+    _WordAlignment = None
+    _DocxPoints = None
 
 try:
     from pptx import Presentation as _PowerPointPresentation
     from pptx.util import Pt as _PowerPointPoints
-except ImportError:  # pragma: no cover - exercised by monkeypatch in tests
-    _PowerPointPresentation = None  # type: ignore[assignment]
-    _PowerPointPoints = None  # type: ignore[assignment,misc]
+except ImportError:  # exercised by monkeypatch in tests
+    _PowerPointPresentation = None
+    _PowerPointPoints = None
 
 
 _PLACEHOLDER_NAME = re.compile(r"^[A-Za-z][A-Za-z0-9_.-]{0,127}$")

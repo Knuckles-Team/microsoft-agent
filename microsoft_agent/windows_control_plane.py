@@ -76,18 +76,18 @@ try:  # FastAPI is supplied by the MCP/agent runtime extras.
     from fastapi import Request as FastAPIRequest
     from fastapi.exceptions import RequestValidationError
     from fastapi.responses import JSONResponse
-except ImportError:  # pragma: no cover - minimal library-only installation
-    FastAPI = None  # type: ignore[assignment,misc]
-    HTTPException = None  # type: ignore[assignment,misc]
-    FastAPIRequest = Any  # type: ignore[assignment,misc]
-    JSONResponse = None  # type: ignore[assignment,misc]
-    RequestValidationError = None  # type: ignore[assignment,misc]
-    Response = None  # type: ignore[assignment,misc]
+except ImportError:  # minimal library-only installation
+    FastAPI = None
+    HTTPException = None
+    FastAPIRequest = Any
+    JSONResponse = None
+    RequestValidationError = None
+    Response = None
 
 try:  # Optional production JWT signature verification dependency.
     import jwt
-except ImportError:  # pragma: no cover - exercised when PyJWT is not installed
-    jwt = None  # type: ignore[assignment]
+except ImportError:  # exercised when PyJWT is not installed
+    jwt = None
 
 
 class AuthenticatedPrincipal(BaseModel):
@@ -1191,7 +1191,7 @@ def settings_for_store(store: SQLiteCompanionStore) -> WindowsControlPlaneLimits
 
 
 class _NoRedirect(HTTPRedirectHandler):
-    def redirect_request(self, *args: Any, **kwargs: Any) -> None:  # noqa: ARG002
+    def redirect_request(self, *args: Any, **kwargs: Any) -> None:
         return None
 
 

@@ -115,7 +115,7 @@ def test_integration_cache_clear_closes_owned_transports(monkeypatch) -> None:
         "microsoft_agent.integration_tools.HttpxAsyncHttpTransport", transport_type
     )
 
-    created = integration_tools._http_transport(  # noqa: SLF001
+    created = integration_tools._http_transport(
         service="microsoft_graph",
         tls_profile="private-ca",
     )
