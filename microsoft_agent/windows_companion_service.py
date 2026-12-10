@@ -65,8 +65,8 @@ from microsoft_agent.windows_runtime import (
 
 try:  # Core authentication dependency, guarded for library-only installs.
     import msal
-except ImportError:  # pragma: no cover - declared project dependency
-    msal = None  # type: ignore[assignment]
+except ImportError:  # declared project dependency
+    msal = None
 
 
 class CompanionCertificateSettings(BaseModel):
@@ -503,7 +503,7 @@ def _require_secure_regular_file(path: Path, label: str) -> None:
             )
 
 
-if __name__ == "__main__":  # pragma: no cover - exercised by deployment smoke tests
+if __name__ == "__main__":  # exercised by deployment smoke tests
     raise SystemExit(main())
 
 

@@ -3,7 +3,6 @@
 Generated from the served tool surface and edited as data; every tool is called by a step.
 """
 
-# ruff: noqa: E501
 from scion_sdk.surface_contracts import (
     BusinessRole,
     DataLocation,

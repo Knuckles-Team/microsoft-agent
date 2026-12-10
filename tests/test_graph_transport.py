@@ -60,7 +60,7 @@ def test_graph_transport_uses_shared_tls_profile_without_redirects(monkeypatch) 
         "microsoft_agent.api.api_client_base.GraphServiceClient", graph_client_type
     )
 
-    api = _ConcreteApi(_manager())  # type: ignore[arg-type]
+    api = _ConcreteApi(_manager())
 
     resolver.assert_called_once_with(
         "microsoft_graph", profile_name="private-ca", profile_ref=None
@@ -104,7 +104,7 @@ async def test_graph_transport_closes_client_and_tls_material(monkeypatch) -> No
         "microsoft_agent.api.api_client_base.GraphServiceClient", MagicMock()
     )
 
-    api = _ConcreteApi(_manager())  # type: ignore[arg-type]
+    api = _ConcreteApi(_manager())
     await api.close()
 
     client.aclose.assert_awaited_once_with()
@@ -133,7 +133,7 @@ def test_graph_transport_cleans_tls_when_client_creation_fails(monkeypatch) -> N
     )
 
     with pytest.raises(RuntimeError, match="creation failed"):
-        _ConcreteApi(_manager())  # type: ignore[arg-type]
+        _ConcreteApi(_manager())
 
     profile.cleanup.assert_called_once_with()
 

@@ -57,7 +57,7 @@ class Transport:
 @pytest.mark.asyncio
 async def test_intune_token_adapter_attests_graph_audience() -> None:
     provider = AudienceProvider()
-    adapter = IntuneGraphTokenAdapter(provider)  # type: ignore[arg-type]
+    adapter = IntuneGraphTokenAdapter(provider)
 
     token = await adapter.get_token(GRAPH_AUDIENCE)
 
@@ -69,9 +69,7 @@ async def test_intune_token_adapter_attests_graph_audience() -> None:
 @pytest.mark.asyncio
 async def test_intune_http_adapter_serializes_json() -> None:
     transport = Transport()
-    adapter = IntuneHttpClientAdapter(  # type: ignore[arg-type]
-        transport, timeout_seconds=12
-    )
+    adapter = IntuneHttpClientAdapter(transport, timeout_seconds=12)
 
     response = await adapter.request(
         "POST",
