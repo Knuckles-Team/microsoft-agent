@@ -47,6 +47,7 @@ def _identity(directory: Path) -> tuple[Path, Path]:
     return cert_path, key_path
 
 
+@pytest.mark.spec("CONN-MICROSOFT-AGENT-TRANSPORT-TLS-R001")
 def test_client_context_verifies_peer_and_uses_instance_ca(tmp_path: Path) -> None:
     """CONN-MICROSOFT-AGENT-TRANSPORT-TLS-R001: profile-built verified context."""
     cert, key = _identity(tmp_path)
@@ -82,6 +83,7 @@ def test_missing_ca_bundle_fails_closed(tmp_path: Path) -> None:
         build_client_tls_context(ca_bundle_path=tmp_path / "absent.pem")
 
 
+@pytest.mark.spec("CONN-MICROSOFT-AGENT-TRANSPORT-TLS-R002")
 def test_no_hand_built_tls_context_in_package() -> None:
     """CONN-MICROSOFT-AGENT-TRANSPORT-TLS-R002: only the SDK builds SSL contexts."""
     offenders: list[str] = []

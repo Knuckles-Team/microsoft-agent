@@ -31,6 +31,7 @@ async def _tools(monkeypatch):
 
 
 @pytest.mark.asyncio
+@pytest.mark.spec("CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R002")
 async def test_destructive_tools_are_declared_and_take_confirm(monkeypatch):
     _, tools = await _tools(monkeypatch)
     names = [f"microsoft_{name}" for name in DECLARED_GRAPH] + [
@@ -50,6 +51,7 @@ async def test_destructive_tools_are_declared_and_take_confirm(monkeypatch):
         assert not [key for key in properties if key.startswith("allow_")], name
 
 
+@pytest.mark.spec("CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R002")
 def test_connector_defines_no_destructive_setting():
     from microsoft_agent.settings import MicrosoftSettings
 
