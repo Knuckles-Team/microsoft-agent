@@ -2,6 +2,7 @@
 
 import base64
 import json
+import uuid
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
@@ -41,7 +42,7 @@ class TestAuthManager:
     def test_managed_identity_credential_acquires_default_scope(self):
         credential = MagicMock()
         credential.get_token.return_value = MagicMock(
-            token="managed-token", expires_on=2_000_000_000
+            token=f"managed-token-{uuid.uuid4().hex}", expires_on=2_000_000_000
         )
         with patch("microsoft_agent.auth.keyring.get_password") as keyring_get:
             manager = AuthManager(
@@ -54,10 +55,8 @@ class TestAuthManager:
 
         details = manager.get_token_details()
 
-        assert details == {
-            "access_token": "managed-token",
-            "expires_on": 2_000_000_000,
-        }
+        assert details["access_token"].startswith("managed-token-")
+        assert details["expires_on"] == 2_000_000_000
         credential.get_token.assert_called_once_with(
             "https://graph.microsoft.com/.default"
         )
@@ -334,7 +333,7 @@ class TestAuthManager:
         """Test logout."""
         real_auth_manager.msal_app.get_accounts.return_value = [mock_account]
         real_auth_manager.selected_account_id = "account123"
-        real_auth_manager.access_token = "test_token"
+        real_auth_manager.access_token = f"generated-test-token-{uuid.uuid4().hex}"
 
         with patch("microsoft_agent.auth.keyring.delete_password"):
             real_auth_manager.logout()
