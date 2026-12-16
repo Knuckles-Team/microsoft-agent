@@ -1,0 +1,37 @@
+{
+  "topic": "microsoft-agent — the connector serves its packaged content",
+  "voice": "af_heart",
+  "speed": 165,
+  "sentences": [
+    {
+      "beat": "hook",
+      "source": "README.md",
+      "text": "Do not expose an unauthenticated listener outside loopback."
+    },
+    {
+      "beat": "framing",
+      "source": "README.md",
+      "text": "microsoft-agent serves its domain over MCP as an agent-connector-sdk connector."
+    },
+    {
+      "beat": "tools",
+      "source": "README.md",
+      "text": "Every routed action passes the fail-closed tool policy."
+    },
+    {
+      "beat": "start",
+      "source": "README.md",
+      "text": "Token caches use OS-backed secure storage only."
+    },
+    {
+      "beat": "tools",
+      "source": "README.md",
+      "text": "Runtime references require an alias-aware launcher such as Arbora."
+    },
+    {
+      "beat": "tools",
+      "source": "README.md",
+      "text": "CIDR policy through the operator-owned deployment profile."
+    }
+  ]
+}
