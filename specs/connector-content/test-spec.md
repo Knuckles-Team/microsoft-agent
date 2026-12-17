@@ -7,6 +7,13 @@ Governing spec: [spec.md](spec.md).
 | T-001 | `CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R001` | `tests/test_default_content_surfaces.py::test_default_content_surfaces` | `resources/list` includes `skill://` and `ontology://`; `prompts/list` includes each packaged prompt. |
 | T-002 | `CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R002` | `tests/test_destructive_declaration.py::test_destructive_tools_are_declared_and_take_confirm` | Each destructive tool is served with `destructiveHint` true and a `confirm` argument, none has an allow argument, and a hand-written destructive tool refuses without confirmation and sends no request. |
 | T-003 | `CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R003` | `tests/test_ontology_extends_core.py::test_pack_declares_no_core_term` | The served Turtle declares none of the listed core terms. |
+| T-004 | `CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005` | `tests/test_agent_rows.py` | The prompt `microsoft-agent-operator` has exactly one row and the row names only tools the prompt holds. |
+| T-005 | `CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R006` | `tests/test_agent_rows.py` | The prompt `microsoft-collaboration-manager` has exactly one row and the row names only tools the prompt holds. |
+| T-006 | `CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R007` | `tests/test_agent_rows.py` | The prompt `microsoft-document-author` has exactly one row and the row names only tools the prompt holds. |
+| T-007 | `CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R008` | `tests/test_agent_rows.py` | The prompt `microsoft-endpoint-engineer` has exactly one row and the row names only tools the prompt holds. |
+| T-008 | `CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R009` | `tests/test_agent_rows.py` | The prompt `microsoft-identity-administrator` has exactly one row and the row names only tools the prompt holds. |
+| T-009 | `CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R010` | `tests/test_agent_rows.py` | The prompt `microsoft-mailbox-coordinator` has exactly one row and the row names only tools the prompt holds. |
+| T-010 | `CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R011` | `tests/test_agent_rows.py` | The prompt `microsoft-security-analyst` has exactly one row and the row names only tools the prompt holds. |
 
 ## Negative and boundary cases
 

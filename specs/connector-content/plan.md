@@ -222,6 +222,13 @@ None. The constitution check passed.
 
 - `CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R001`: `microsoft-mcp` in `pyproject.toml` runs `microsoft_agent.mcp_server:mcp_server`, which builds the server from the `scion_sdk.connector` entry point `microsoft_agent:connector` (`microsoft_agent/__init__.py:19`); the SDK `Connector` then lists the packaged skills, ontology and prompts.
 - `CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R003`: the ontology loader reads `microsoft_agent/ontology/` at server start; the engine imports the served pack and finds no redeclared core term.
+- `CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005`: MCP `prompts/list` -> `microsoft_agent/prompts/microsoft-agent-operator.json` served by the SDK from the package.
+- `CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R006`: MCP `prompts/list` -> `microsoft_agent/prompts/microsoft-collaboration-manager.json` served by the SDK from the package.
+- `CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R007`: MCP `prompts/list` -> `microsoft_agent/prompts/microsoft-document-author.json` served by the SDK from the package.
+- `CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R008`: MCP `prompts/list` -> `microsoft_agent/prompts/microsoft-endpoint-engineer.json` served by the SDK from the package.
+- `CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R009`: MCP `prompts/list` -> `microsoft_agent/prompts/microsoft-identity-administrator.json` served by the SDK from the package.
+- `CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R010`: MCP `prompts/list` -> `microsoft_agent/prompts/microsoft-mailbox-coordinator.json` served by the SDK from the package.
+- `CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R011`: MCP `prompts/list` -> `microsoft_agent/prompts/microsoft-security-analyst.json` served by the SDK from the package.
 
 ## Cross-repo seams
 
