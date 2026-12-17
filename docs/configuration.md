@@ -35,6 +35,50 @@ network listener. A missing identity coordinate, unreadable trust reference,
 unavailable optional dependency, or invalid integration profile is a failed
 readiness gate, not a reason to select a fallback mode.
 
+## Microsoft settings reference
+
+Every Microsoft-specific setting is read from the environment (or the AgentConfig
+projection of it) by `microsoft_agent/settings.py` and
+`microsoft_agent/integration_config.py`; `.env.example` is the template. Blank
+means unset. Required identity values are enforced per mode; see
+[Authentication](authentication.md).
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `MICROSOFT_TENANT_ID`, `MICROSOFT_CLIENT_ID` | none | Entra tenant and application (client) ID. No client ID is baked in. |
+| `MICROSOFT_AUTHORITY_HOST` | `https://login.microsoftonline.com` | Entra authority host. |
+| `MICROSOFT_GRAPH_BASE_URL` | `https://graph.microsoft.com/v1.0` | Graph endpoint. |
+| `MICROSOFT_GRAPH_TLS_PROFILE`, `MICROSOFT_GRAPH_TLS_PROFILE_REF` | none | Graph trust profile (see TLS trust). |
+| `MICROSOFT_AUTH_MODE` | `delegated` | `delegated`, `application`, `on_behalf_of`, `external_token`, `managed_identity` or `workload_identity`. |
+| `MICROSOFT_LOGIN_METHOD` | `auto` | Delegated login method. |
+| `MICROSOFT_ENABLE_BROKER` | `true` | Use the Windows broker for delegated login. |
+| `MICROSOFT_ALLOW_DEVICE_CODE` | `false` | Opt in to device-code login. |
+| `MICROSOFT_REQUIRE_SECURE_CACHE` | `true` | Fail delegated login when OS secret storage is unavailable; set `false` only for an explicit memory-only session. |
+| `MICROSOFT_PERMISSION_PROFILES` | `productivity,collaboration` | Additive permission profiles. |
+| `MICROSOFT_GRAPH_SCOPES` | none | Extra reviewed scopes not covered by a profile. |
+| `MICROSOFT_ENABLED_TOOL_GROUPS` | `misc,auth,meta,mail,files,calendar,notes,tasks,contacts,user,chat,teams,sites,search,groups,communications,documents,power_platform,windows,intune` | Tool groups that are registered. Side effects stay off until `MICROSOFT_ALLOW_WRITES` is true. |
+| `MICROSOFT_ALLOW_WRITES` | `false` | Enable tools that change data. |
+| `MICROSOFT_CLIENT_CERTIFICATE_PATH`, `MICROSOFT_CLIENT_CERTIFICATE_THUMBPRINT`, `MICROSOFT_CLIENT_CERTIFICATE_PASSWORD_REF` | none | Certificate credential for `application` mode (preferred over a secret). |
+| `MICROSOFT_CLIENT_SECRET_REF` | none | Reference to the client secret for `application` mode. |
+| `MICROSOFT_MANAGED_IDENTITY_CLIENT_ID` | none | Optional user-assigned managed identity. |
+| `MICROSOFT_WORKLOAD_IDENTITY_TOKEN_FILE`, `AZURE_FEDERATED_TOKEN_FILE` | none | Federated token file for `workload_identity`; either is accepted. |
+| `MICROSOFT_INGESTION_PSEUDONYMIZATION_KEY_REF` | none | Required only for graph projection; see Privacy. |
+| `MICROSOFT_INTEGRATIONS_CONFIG_PATH` | none | External profile for Power Platform, Intune and Windows companion allowlists. |
+| `MICROSOFT_DOCUMENT_ARTIFACT_ROOT`, `MICROSOFT_DOCUMENT_TEMPLATE_ROOT` | none | Output and template roots for generated documents. |
+| `MICROSOFT_DATAVERSE_ENVIRONMENT_URL`, `MICROSOFT_DATAVERSE_AUDIENCE` | none | Dataverse environment and token audience. |
+| `MICROSOFT_POWER_AUTOMATE_NAMED_FLOWS_JSON` | `{}` | JSON object of named flows. |
+| `MICROSOFT_POWER_PLATFORM_ALLOW_LIFECYCLE_CHANGES` | `false` | Allow activating and deactivating flows. |
+| `MICROSOFT_OFFICE_ADDIN_ORIGINS` | none | Allowed Office add-in origins. |
+| `MICROSOFT_COMPANION_TLS_PROFILE`, `MICROSOFT_COMPANION_TLS_PROFILE_REF` | none | Windows companion relay trust profile. |
+
+The Dataverse and Power Platform environment settings above build the `power_platform`
+integration object only when `MICROSOFT_DATAVERSE_ENVIRONMENT_URL` is set and
+the integration file does not already define one.
+
+Each tool domain also has a registration toggle named `<DOMAIN>TOOL` (for
+example `MAILTOOL` and `CALENDARTOOL`, listed in `.env.example`); set it to
+`false` to suppress that domain.
+
 ## Runtime values and secrets
 
 - Provide service endpoints, tenant identifiers, credentials, and model keys
