@@ -15,3 +15,4 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [ ] T009 [US1] CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R009 Identity administrator agent.
 - [ ] T010 [US1] CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R010 Mailbox and calendar coordinator agent.
 - [ ] T011 [US1] CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R011 Security and compliance analyst agent.
+- [ ] T012 [US1] CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R012 Every hand-written tool states its effect: read, write or destructive.
