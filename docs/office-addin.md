@@ -29,13 +29,13 @@ URLs, or an open-ended action name.
    `MICROSOFT_OFFICE_ADDIN_ORIGINS` to the task pane's exact HTTPS origin.
 2. Enable `documents` and `MICROSOFT_ALLOW_WRITES`. Deleting a slide also needs
    a live confirmation (the gateway's approval or the `confirm` argument).
-3. Ask the agent to call `create_office_pairing` with `Word` or `PowerPoint`
+3. Ask the agent to call `microsoft_create_office_pairing` with `Word` or `PowerPoint`
    and a recognizable window label.
 4. Paste the returned one-time secret into **Agent pairing** in that intended
    task pane. The secret expires after five minutes and cannot be reused.
-5. Use `list_office_sessions` to obtain the non-secret session ID, then call a
+5. Use `microsoft_list_office_sessions` to obtain the non-secret session ID, then call a
    host-specific live Office tool. A tool waits up to its requested timeout;
-   use `get_office_command_result` if it returns a queued or delivered state.
+   use `microsoft_get_office_command_result` if it returns a queued or delivered state.
 
 The task pane long-polls one command at a time and posts a discriminated,
 validated result. Pairing/session credentials are held only as SHA-256 digests

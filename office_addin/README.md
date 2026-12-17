@@ -99,7 +99,7 @@ The Python MCP service exposes `/health` and the `/office-bridge/*` routes. The 
 
 ## Pair with the agent
 
-The MCP `create_office_pairing` tool returns a random, one-time secret bound to
+The MCP `microsoft_create_office_pairing` tool returns a random, one-time secret bound to
 either Word or PowerPoint and a human-readable label. Paste that secret into
 **Agent pairing** within five minutes. The task pane exchanges it for an
 eight-hour session credential, clears the input, holds the credential only in

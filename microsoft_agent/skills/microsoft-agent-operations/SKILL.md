@@ -47,7 +47,7 @@ Use the provider's governed MCP tools through Arbora delegation.
 - Optional native connection points: documents, Office bridge, Power Platform,
   Intune, and the outbound Windows companion. Use them only when their dependency,
   external profile, and doctor readiness gate all pass.
-- Knowledge projection: `list_microsoft_ingestion_projection` for a read-only keyed
+- Knowledge projection: `microsoft_list_ingestion_projection` for a read-only keyed
   projection; let Arbora validate the signed source manifest and commit it
   through the native ChangeEnvelope authority.
 

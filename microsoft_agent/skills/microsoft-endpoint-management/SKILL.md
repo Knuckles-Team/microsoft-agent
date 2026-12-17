@@ -31,13 +31,13 @@ Remote actions affect real devices and are destructive-tier: they need allowlist
 
 ## Steps
 
-1. Find the device with `list_intune_managed_devices` or `microsoft_list_managed_devices`.
+1. Find the device with `microsoft_list_intune_managed_devices` or `microsoft_list_managed_devices`.
    Verify the device name and id match the request.
-2. Inspect state with `get_intune_managed_device` and `microsoft_list_device_compliance_policies`.
+2. Inspect state with `microsoft_get_intune_managed_device` and `microsoft_list_device_compliance_policies`.
    Verify the compliance state before acting.
-3. Run a remote action such as `sync_intune_device` or `remote_lock_intune_device` with the confirmation argument the tool defines.
+3. Run a remote action such as `microsoft_sync_intune_device` or `microsoft_remote_lock_intune_device` with the confirmation argument the tool defines.
    Verify the call returns an accepted status.
-4. For a Windows companion, call `submit_windows_action` and poll `get_windows_action_result`.
+4. For a Windows companion, call `microsoft_submit_windows_action` and poll `microsoft_get_windows_action_result`.
    Verify the result for the same action_id reports completion.
 
 ## Failure recovery
@@ -54,33 +54,33 @@ R = read-only, W = changes data, D = destructive (needs approval). Parameters in
 
 | Tool | Kind | Inputs |
 |---|---|---|
-| `get_intune_configuration` | R | none |
-| `get_intune_managed_device` | R | device_id |
-| `get_windows_action_result` | R | action_id, device_alias |
-| `get_windows_companion_configuration` | R | none |
-| `get_windows_device_health` | R | device_alias |
-| `list_intune_detected_apps` | R | none |
-| `list_intune_managed_devices` | R | none |
+| `microsoft_get_intune_configuration` | R | none |
+| `microsoft_get_intune_managed_device` | R | device_id |
+| `microsoft_get_windows_action_result` | R | action_id, device_alias |
+| `microsoft_get_windows_companion_configuration` | R | none |
+| `microsoft_get_windows_device_health` | R | device_alias |
+| `microsoft_list_intune_detected_apps` | R | none |
+| `microsoft_list_intune_managed_devices` | R | none |
 | `microsoft_get_managed_device` | R | device_id, params |
 | `microsoft_list_device_compliance_policies` | R | params |
 | `microsoft_list_device_configurations` | R | params |
 | `microsoft_list_managed_devices` | R | params |
 | `microsoft_retire_managed_device` | W | device_id, params |
 | `microsoft_wipe_managed_device` | W | device_id, params |
-| `reboot_intune_device` | D | confirmation, device_id |
-| `remote_lock_intune_device` | W | confirmation, device_id |
-| `scan_intune_device_with_defender` | W | confirmation, device_id, quick_scan |
-| `shut_down_intune_device` | D | confirmation, device_id |
-| `submit_windows_action` | W | companion_action, confirmation, device_alias, idempotency_key |
-| `sync_intune_device` | W | confirmation, device_id |
+| `microsoft_reboot_intune_device` | D | confirmation, device_id |
+| `microsoft_remote_lock_intune_device` | W | confirmation, device_id |
+| `microsoft_scan_intune_device_with_defender` | W | confirmation, device_id, quick_scan |
+| `microsoft_shut_down_intune_device` | D | confirmation, device_id |
+| `microsoft_submit_windows_action` | W | companion_action, confirmation, device_alias, idempotency_key |
+| `microsoft_sync_intune_device` | W | confirmation, device_id |
 
 ## Tasks
 
 Each task is a tool-use contract the platform serves; steps run in this order.
 
-- `endpoints-intune-device`: `scan_intune_device_with_defender` -> `sync_intune_device` -> `reboot_intune_device`
-- `endpoints-intune-managed`: `get_intune_managed_device` -> `list_intune_managed_devices`
+- `endpoints-intune-device`: `microsoft_scan_intune_device_with_defender` -> `microsoft_sync_intune_device` -> `microsoft_reboot_intune_device`
+- `endpoints-intune-managed`: `microsoft_get_intune_managed_device` -> `microsoft_list_intune_managed_devices`
 - `endpoints-managed-device`: `microsoft_get_managed_device` -> `microsoft_list_managed_devices` -> `microsoft_retire_managed_device` -> `microsoft_wipe_managed_device`
-- `endpoints-window-action`: `get_windows_action_result` -> `submit_windows_action`
-- `endpoints-read-records`: `get_intune_configuration` -> `get_windows_companion_configuration` -> `get_windows_device_health` -> `list_intune_detected_apps` -> `microsoft_list_device_compliance_policies` -> `microsoft_list_device_configurations`
-- `endpoints-change-records`: `remote_lock_intune_device` -> `shut_down_intune_device`
+- `endpoints-window-action`: `microsoft_get_windows_action_result` -> `microsoft_submit_windows_action`
+- `endpoints-read-records`: `microsoft_get_intune_configuration` -> `microsoft_get_windows_companion_configuration` -> `microsoft_get_windows_device_health` -> `microsoft_list_intune_detected_apps` -> `microsoft_list_device_compliance_policies` -> `microsoft_list_device_configurations`
+- `endpoints-change-records`: `microsoft_remote_lock_intune_device` -> `microsoft_shut_down_intune_device`

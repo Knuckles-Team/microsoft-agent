@@ -53,8 +53,8 @@ R = read-only, W = changes data, D = destructive (needs approval). Parameters in
 
 | Tool | Kind | Inputs |
 |---|---|---|
-| `login_power_platform` | W | none |
-| `login_windows_companion` | W | none |
+| `microsoft_login_power_platform` | W | none |
+| `microsoft_login_windows_companion` | W | none |
 | `microsoft_list_accounts` | R | none |
 | `microsoft_login` | W | force |
 | `microsoft_logout` | W | none |
@@ -67,4 +67,4 @@ Each task is a tool-use contract the platform serves; steps run in this order.
 
 - `session-login`: `microsoft_login` -> `microsoft_verify_login`
 - `session-read-records`: `microsoft_list_accounts` -> `microsoft_search_tools`
-- `session-change-records`: `login_power_platform` -> `login_windows_companion` -> `microsoft_logout`
+- `session-change-records`: `microsoft_login_power_platform` -> `microsoft_login_windows_companion` -> `microsoft_logout`

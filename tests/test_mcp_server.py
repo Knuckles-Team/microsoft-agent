@@ -44,9 +44,9 @@ async def test_knowledge_projection_registers_only_current_tools() -> None:
     mcp_server.register_kg_tools(server)
 
     tools = await server.list_tools()
-    assert {tool.name for tool in tools} == {"list_microsoft_ingestion_projection"}
+    assert {tool.name for tool in tools} == {"microsoft_list_ingestion_projection"}
     projection = next(
-        tool for tool in tools if tool.name == "list_microsoft_ingestion_projection"
+        tool for tool in tools if tool.name == "microsoft_list_ingestion_projection"
     )
     assert {"kg", "read"}.issubset(projection.tags)
 

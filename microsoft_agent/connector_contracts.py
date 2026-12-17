@@ -300,7 +300,7 @@ CONTRACTS = (
         description="Read, create or change and remove powerpoint slide through their typed operations, in dependency order.",
         steps=(
             ToolStep(
-                tool="list_powerpoint_slides_in_office",
+                tool="microsoft_list_powerpoint_slides_in_office",
                 params=("session_id", "wait_timeout_seconds"),
                 result=("result",),
                 refusals=(
@@ -311,7 +311,7 @@ CONTRACTS = (
                 ),
             ),
             ToolStep(
-                tool="add_powerpoint_slide_in_office",
+                tool="microsoft_add_powerpoint_slide_in_office",
                 params=("session_id", "wait_timeout_seconds"),
                 result=("result",),
                 refusals=(
@@ -323,7 +323,7 @@ CONTRACTS = (
                 ),
             ),
             ToolStep(
-                tool="delete_powerpoint_slide_in_office",
+                tool="microsoft_delete_powerpoint_slide_in_office",
                 params=("session_id", "slide_number", "wait_timeout_seconds"),
                 result=("result",),
                 refusals=(
@@ -341,7 +341,7 @@ CONTRACTS = (
         description="Read and create or change word selection through their typed operations, in dependency order.",
         steps=(
             ToolStep(
-                tool="get_word_selection_from_office",
+                tool="microsoft_get_word_selection_from_office",
                 params=("session_id", "wait_timeout_seconds"),
                 result=("result",),
                 refusals=(
@@ -352,7 +352,7 @@ CONTRACTS = (
                 ),
             ),
             ToolStep(
-                tool="write_word_selection_in_office",
+                tool="microsoft_write_word_selection_in_office",
                 params=("content", "mode", "session_id", "wait_timeout_seconds"),
                 result=("result",),
                 refusals=(
@@ -511,7 +511,7 @@ CONTRACTS = (
         description="Create or change and remove intune device through their typed operations, in dependency order.",
         steps=(
             ToolStep(
-                tool="scan_intune_device_with_defender",
+                tool="microsoft_scan_intune_device_with_defender",
                 params=("confirmation", "device_id", "quick_scan"),
                 result=("result",),
                 refusals=(
@@ -523,7 +523,7 @@ CONTRACTS = (
                 ),
             ),
             ToolStep(
-                tool="sync_intune_device",
+                tool="microsoft_sync_intune_device",
                 params=("confirmation", "device_id"),
                 result=("result",),
                 refusals=(
@@ -535,7 +535,7 @@ CONTRACTS = (
                 ),
             ),
             ToolStep(
-                tool="reboot_intune_device",
+                tool="microsoft_reboot_intune_device",
                 params=("confirmation", "device_id"),
                 result=("result",),
                 refusals=(
@@ -553,7 +553,7 @@ CONTRACTS = (
         description="Read intune managed through their typed operations, in dependency order.",
         steps=(
             ToolStep(
-                tool="get_intune_managed_device",
+                tool="microsoft_get_intune_managed_device",
                 params=("device_id",),
                 result=("result",),
                 refusals=(
@@ -564,7 +564,7 @@ CONTRACTS = (
                 ),
             ),
             ToolStep(
-                tool="list_intune_managed_devices",
+                tool="microsoft_list_intune_managed_devices",
                 params=(),
                 result=("result",),
                 refusals=(
@@ -633,7 +633,7 @@ CONTRACTS = (
         description="Read and create or change window action through their typed operations, in dependency order.",
         steps=(
             ToolStep(
-                tool="get_windows_action_result",
+                tool="microsoft_get_windows_action_result",
                 params=("action_id", "device_alias"),
                 result=("result",),
                 refusals=(
@@ -644,7 +644,7 @@ CONTRACTS = (
                 ),
             ),
             ToolStep(
-                tool="submit_windows_action",
+                tool="microsoft_submit_windows_action",
                 params=(
                     "companion_action",
                     "confirmation",
@@ -2305,7 +2305,7 @@ CONTRACTS = (
         description="Read, create or change and remove platform power automate through their typed operations, in dependency order.",
         steps=(
             ToolStep(
-                tool="get_power_automate_desktop_flow_outputs",
+                tool="microsoft_get_power_automate_desktop_flow_outputs",
                 params=("flow_session_id",),
                 result=("result",),
                 refusals=(
@@ -2316,7 +2316,7 @@ CONTRACTS = (
                 ),
             ),
             ToolStep(
-                tool="get_power_automate_desktop_flow_run",
+                tool="microsoft_get_power_automate_desktop_flow_run",
                 params=("flow_session_id",),
                 result=("result",),
                 refusals=(
@@ -2327,7 +2327,7 @@ CONTRACTS = (
                 ),
             ),
             ToolStep(
-                tool="get_power_automate_desktop_flow_schema",
+                tool="microsoft_get_power_automate_desktop_flow_schema",
                 params=("flow_name", "kind"),
                 result=("result",),
                 refusals=(
@@ -2338,7 +2338,7 @@ CONTRACTS = (
                 ),
             ),
             ToolStep(
-                tool="get_power_automate_flow",
+                tool="microsoft_get_power_automate_flow",
                 params=("workflow_id",),
                 result=("result",),
                 refusals=(
@@ -2349,7 +2349,7 @@ CONTRACTS = (
                 ),
             ),
             ToolStep(
-                tool="list_power_automate_desktop_flows",
+                tool="microsoft_list_power_automate_desktop_flows",
                 params=("fetch_all", "include_unpublished", "top"),
                 result=("result",),
                 refusals=(
@@ -2360,7 +2360,7 @@ CONTRACTS = (
                 ),
             ),
             ToolStep(
-                tool="list_power_automate_flows",
+                tool="microsoft_list_power_automate_flows",
                 params=("active_only", "fetch_all", "top"),
                 result=("result",),
                 refusals=(
@@ -2371,7 +2371,7 @@ CONTRACTS = (
                 ),
             ),
             ToolStep(
-                tool="activate_power_automate_flow",
+                tool="microsoft_activate_power_automate_flow",
                 params=("etag", "idempotency_key", "workflow_id"),
                 result=("result",),
                 refusals=(
@@ -2383,7 +2383,7 @@ CONTRACTS = (
                 ),
             ),
             ToolStep(
-                tool="deactivate_power_automate_flow",
+                tool="microsoft_deactivate_power_automate_flow",
                 params=("etag", "idempotency_key", "workflow_id"),
                 result=("result",),
                 refusals=(
@@ -2395,7 +2395,7 @@ CONTRACTS = (
                 ),
             ),
             ToolStep(
-                tool="run_power_automate_desktop_flow",
+                tool="microsoft_run_power_automate_desktop_flow",
                 params=(
                     "flow_name",
                     "inputs",
@@ -2412,7 +2412,7 @@ CONTRACTS = (
                 ),
             ),
             ToolStep(
-                tool="run_power_automate_flow",
+                tool="microsoft_run_power_automate_flow",
                 params=("flow_name", "idempotency_key", "payload", "timeout_seconds"),
                 result=("result",),
                 refusals=(
@@ -2424,7 +2424,7 @@ CONTRACTS = (
                 ),
             ),
             ToolStep(
-                tool="cancel_power_automate_desktop_flow_run",
+                tool="microsoft_cancel_power_automate_desktop_flow_run",
                 params=("flow_session_id",),
                 result=("result",),
                 refusals=(
@@ -3273,7 +3273,7 @@ CONTRACTS = (
         description="Read read records through their typed operations, in dependency order.",
         steps=(
             ToolStep(
-                tool="get_document_capabilities",
+                tool="microsoft_get_document_capabilities",
                 params=(),
                 result=("result",),
                 refusals=(
@@ -3284,7 +3284,7 @@ CONTRACTS = (
                 ),
             ),
             ToolStep(
-                tool="get_office_command_result",
+                tool="microsoft_get_office_command_result",
                 params=("command_id",),
                 result=("result",),
                 refusals=(
@@ -3295,7 +3295,7 @@ CONTRACTS = (
                 ),
             ),
             ToolStep(
-                tool="list_office_sessions",
+                tool="microsoft_list_office_sessions",
                 params=(),
                 result=("result",),
                 refusals=(
@@ -3312,7 +3312,7 @@ CONTRACTS = (
         description="Create or change change records through their typed operations, in dependency order.",
         steps=(
             ToolStep(
-                tool="create_office_pairing",
+                tool="microsoft_create_office_pairing",
                 params=("expected_host", "label"),
                 result=("result",),
                 refusals=(
@@ -3323,7 +3323,7 @@ CONTRACTS = (
                 ),
             ),
             ToolStep(
-                tool="generate_and_upload_powerpoint_presentation",
+                tool="microsoft_generate_and_upload_powerpoint_presentation",
                 params=("conflict_behavior", "destination_path", "drive_id", "request"),
                 result=("result",),
                 refusals=(
@@ -3335,7 +3335,7 @@ CONTRACTS = (
                 ),
             ),
             ToolStep(
-                tool="generate_and_upload_word_document",
+                tool="microsoft_generate_and_upload_word_document",
                 params=("conflict_behavior", "destination_path", "drive_id", "request"),
                 result=("result",),
                 refusals=(
@@ -3347,7 +3347,7 @@ CONTRACTS = (
                 ),
             ),
             ToolStep(
-                tool="generate_powerpoint_presentation",
+                tool="microsoft_generate_powerpoint_presentation",
                 params=("request",),
                 result=("result",),
                 refusals=(
@@ -3358,7 +3358,7 @@ CONTRACTS = (
                 ),
             ),
             ToolStep(
-                tool="generate_word_document",
+                tool="microsoft_generate_word_document",
                 params=("request",),
                 result=("result",),
                 refusals=(
@@ -3369,7 +3369,7 @@ CONTRACTS = (
                 ),
             ),
             ToolStep(
-                tool="insert_powerpoint_text_box_in_office",
+                tool="microsoft_insert_powerpoint_text_box_in_office",
                 params=(
                     "height",
                     "left",
@@ -3390,7 +3390,7 @@ CONTRACTS = (
                 ),
             ),
             ToolStep(
-                tool="replace_word_placeholders_in_office",
+                tool="microsoft_replace_word_placeholders_in_office",
                 params=(
                     "placeholder",
                     "replacement",
@@ -3452,7 +3452,7 @@ CONTRACTS = (
         description="Read read records through their typed operations, in dependency order.",
         steps=(
             ToolStep(
-                tool="get_intune_configuration",
+                tool="microsoft_get_intune_configuration",
                 params=(),
                 result=("result",),
                 refusals=(
@@ -3463,7 +3463,7 @@ CONTRACTS = (
                 ),
             ),
             ToolStep(
-                tool="get_windows_companion_configuration",
+                tool="microsoft_get_windows_companion_configuration",
                 params=(),
                 result=("result",),
                 refusals=(
@@ -3474,7 +3474,7 @@ CONTRACTS = (
                 ),
             ),
             ToolStep(
-                tool="get_windows_device_health",
+                tool="microsoft_get_windows_device_health",
                 params=("device_alias",),
                 result=("result",),
                 refusals=(
@@ -3485,7 +3485,7 @@ CONTRACTS = (
                 ),
             ),
             ToolStep(
-                tool="list_intune_detected_apps",
+                tool="microsoft_list_intune_detected_apps",
                 params=(),
                 result=("result",),
                 refusals=(
@@ -3524,7 +3524,7 @@ CONTRACTS = (
         description="Create or change and remove change records through their typed operations, in dependency order.",
         steps=(
             ToolStep(
-                tool="remote_lock_intune_device",
+                tool="microsoft_remote_lock_intune_device",
                 params=("confirmation", "device_id"),
                 result=("result",),
                 refusals=(
@@ -3536,7 +3536,7 @@ CONTRACTS = (
                 ),
             ),
             ToolStep(
-                tool="shut_down_intune_device",
+                tool="microsoft_shut_down_intune_device",
                 params=("confirmation", "device_id"),
                 result=("result",),
                 refusals=(
@@ -3844,7 +3844,7 @@ CONTRACTS = (
         description="Create or change change records through their typed operations, in dependency order.",
         steps=(
             ToolStep(
-                tool="list_microsoft_ingestion_projection",
+                tool="microsoft_list_ingestion_projection",
                 params=("drive_id", "drive_item_id", "kind", "params_json"),
                 result=("result",),
                 refusals=(
@@ -3975,7 +3975,7 @@ CONTRACTS = (
         description="Read platform read records through their typed operations, in dependency order.",
         steps=(
             ToolStep(
-                tool="get_power_platform_configuration",
+                tool="microsoft_get_power_platform_configuration",
                 params=(),
                 result=("result",),
                 refusals=(
@@ -4088,7 +4088,7 @@ CONTRACTS = (
         description="Create or change change records through their typed operations, in dependency order.",
         steps=(
             ToolStep(
-                tool="login_power_platform",
+                tool="microsoft_login_power_platform",
                 params=(),
                 result=("result",),
                 refusals=(
@@ -4099,7 +4099,7 @@ CONTRACTS = (
                 ),
             ),
             ToolStep(
-                tool="login_windows_companion",
+                tool="microsoft_login_windows_companion",
                 params=(),
                 result=("result",),
                 refusals=(
@@ -4232,16 +4232,16 @@ LINKS = (
     SurfaceLink(
         "documents-powerpoint-slide",
         tools=(
-            "list_powerpoint_slides_in_office",
-            "add_powerpoint_slide_in_office",
-            "delete_powerpoint_slide_in_office",
+            "microsoft_list_powerpoint_slides_in_office",
+            "microsoft_add_powerpoint_slide_in_office",
+            "microsoft_delete_powerpoint_slide_in_office",
         ),
         prompts=("microsoft-agent-operator", "microsoft-document-author"),
         skills=("microsoft-document-authoring",),
     ),
     SurfaceLink(
         "documents-word-selection",
-        tools=("get_word_selection_from_office", "write_word_selection_in_office"),
+        tools=("microsoft_get_word_selection_from_office", "microsoft_write_word_selection_in_office"),
         prompts=("microsoft-agent-operator", "microsoft-document-author"),
         skills=("microsoft-document-authoring",),
     ),
@@ -4281,16 +4281,16 @@ LINKS = (
     SurfaceLink(
         "endpoints-intune-device",
         tools=(
-            "scan_intune_device_with_defender",
-            "sync_intune_device",
-            "reboot_intune_device",
+            "microsoft_scan_intune_device_with_defender",
+            "microsoft_sync_intune_device",
+            "microsoft_reboot_intune_device",
         ),
         prompts=("microsoft-agent-operator", "microsoft-endpoint-engineer"),
         skills=("microsoft-endpoint-management",),
     ),
     SurfaceLink(
         "endpoints-intune-managed",
-        tools=("get_intune_managed_device", "list_intune_managed_devices"),
+        tools=("microsoft_get_intune_managed_device", "microsoft_list_intune_managed_devices"),
         prompts=("microsoft-agent-operator", "microsoft-endpoint-engineer"),
         skills=("microsoft-endpoint-management",),
     ),
@@ -4307,7 +4307,7 @@ LINKS = (
     ),
     SurfaceLink(
         "endpoints-window-action",
-        tools=("get_windows_action_result", "submit_windows_action"),
+        tools=("microsoft_get_windows_action_result", "microsoft_submit_windows_action"),
         prompts=("microsoft-agent-operator", "microsoft-endpoint-engineer"),
         skills=("microsoft-endpoint-management",),
     ),
@@ -4668,17 +4668,17 @@ LINKS = (
     SurfaceLink(
         "power-platform-power-automate",
         tools=(
-            "get_power_automate_desktop_flow_outputs",
-            "get_power_automate_desktop_flow_run",
-            "get_power_automate_desktop_flow_schema",
-            "get_power_automate_flow",
-            "list_power_automate_desktop_flows",
-            "list_power_automate_flows",
-            "activate_power_automate_flow",
-            "deactivate_power_automate_flow",
-            "run_power_automate_desktop_flow",
-            "run_power_automate_flow",
-            "cancel_power_automate_desktop_flow_run",
+            "microsoft_get_power_automate_desktop_flow_outputs",
+            "microsoft_get_power_automate_desktop_flow_run",
+            "microsoft_get_power_automate_desktop_flow_schema",
+            "microsoft_get_power_automate_flow",
+            "microsoft_list_power_automate_desktop_flows",
+            "microsoft_list_power_automate_flows",
+            "microsoft_activate_power_automate_flow",
+            "microsoft_deactivate_power_automate_flow",
+            "microsoft_run_power_automate_desktop_flow",
+            "microsoft_run_power_automate_flow",
+            "microsoft_cancel_power_automate_desktop_flow_run",
         ),
         prompts=("microsoft-agent-operator", "microsoft-endpoint-engineer"),
         skills=("microsoft-power-platform",),
@@ -4883,9 +4883,9 @@ LINKS = (
     SurfaceLink(
         "documents-read-records",
         tools=(
-            "get_document_capabilities",
-            "get_office_command_result",
-            "list_office_sessions",
+            "microsoft_get_document_capabilities",
+            "microsoft_get_office_command_result",
+            "microsoft_list_office_sessions",
         ),
         prompts=("microsoft-agent-operator", "microsoft-document-author"),
         skills=("microsoft-document-authoring",),
@@ -4893,13 +4893,13 @@ LINKS = (
     SurfaceLink(
         "documents-change-records",
         tools=(
-            "create_office_pairing",
-            "generate_and_upload_powerpoint_presentation",
-            "generate_and_upload_word_document",
-            "generate_powerpoint_presentation",
-            "generate_word_document",
-            "insert_powerpoint_text_box_in_office",
-            "replace_word_placeholders_in_office",
+            "microsoft_create_office_pairing",
+            "microsoft_generate_and_upload_powerpoint_presentation",
+            "microsoft_generate_and_upload_word_document",
+            "microsoft_generate_powerpoint_presentation",
+            "microsoft_generate_word_document",
+            "microsoft_insert_powerpoint_text_box_in_office",
+            "microsoft_replace_word_placeholders_in_office",
         ),
         prompts=("microsoft-agent-operator", "microsoft-document-author"),
         skills=("microsoft-document-authoring",),
@@ -4917,10 +4917,10 @@ LINKS = (
     SurfaceLink(
         "endpoints-read-records",
         tools=(
-            "get_intune_configuration",
-            "get_windows_companion_configuration",
-            "get_windows_device_health",
-            "list_intune_detected_apps",
+            "microsoft_get_intune_configuration",
+            "microsoft_get_windows_companion_configuration",
+            "microsoft_get_windows_device_health",
+            "microsoft_list_intune_detected_apps",
             "microsoft_list_device_compliance_policies",
             "microsoft_list_device_configurations",
         ),
@@ -4929,7 +4929,7 @@ LINKS = (
     ),
     SurfaceLink(
         "endpoints-change-records",
-        tools=("remote_lock_intune_device", "shut_down_intune_device"),
+        tools=("microsoft_remote_lock_intune_device", "microsoft_shut_down_intune_device"),
         prompts=("microsoft-agent-operator", "microsoft-endpoint-engineer"),
         skills=("microsoft-endpoint-management",),
     ),
@@ -4991,7 +4991,7 @@ LINKS = (
     ),
     SurfaceLink(
         "integration-change-records",
-        tools=("list_microsoft_ingestion_projection",),
+        tools=("microsoft_list_ingestion_projection",),
         prompts=("microsoft-agent-operator", "microsoft-identity-administrator"),
         skills=("microsoft-graph-integration",),
     ),
@@ -5028,7 +5028,7 @@ LINKS = (
     ),
     SurfaceLink(
         "power-platform-read-records",
-        tools=("get_power_platform_configuration",),
+        tools=("microsoft_get_power_platform_configuration",),
         prompts=("microsoft-agent-operator", "microsoft-endpoint-engineer"),
         skills=("microsoft-power-platform",),
     ),
@@ -5072,7 +5072,7 @@ LINKS = (
     ),
     SurfaceLink(
         "session-change-records",
-        tools=("login_power_platform", "login_windows_companion", "microsoft_logout"),
+        tools=("microsoft_login_power_platform", "microsoft_login_windows_companion", "microsoft_logout"),
         prompts=(
             "microsoft-agent-operator",
             "microsoft-mailbox-coordinator",
@@ -5179,21 +5179,21 @@ LOCATIONS = (
         "microsoft-endpoints",
         ("ManagedDevice", "CompliancePolicy", "DeviceConfiguration"),
         "MICROSOFT_GRAPH_BASE_URL",
-        "list_intune_managed_devices",
+        "microsoft_list_intune_managed_devices",
         federation_key="id",
     ),
     DataLocation(
         "microsoft-flows",
         ("Flow", "DesktopFlow", "FlowRun"),
         "MICROSOFT_GRAPH_BASE_URL",
-        "list_power_automate_flows",
+        "microsoft_list_power_automate_flows",
         federation_key="id",
     ),
     DataLocation(
         "microsoft-office-sessions",
         ("OfficeSession", "Document"),
         "MICROSOFT_GRAPH_BASE_URL",
-        "list_office_sessions",
+        "microsoft_list_office_sessions",
         federation_key="id",
     ),
     DataLocation(

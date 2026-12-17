@@ -65,8 +65,8 @@ DESTRUCTIVE_PATTERNS = (
 ALWAYS_ALLOWED = {
     "health_check",
     "login",
-    "login_power_platform",
-    "login_windows_companion",
+    "microsoft_login_power_platform",
+    "microsoft_login_windows_companion",
     "logout",
     "verify_login",
     "list_accounts",

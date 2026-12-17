@@ -247,7 +247,7 @@ def register_document_tools(mcp: FastMCP) -> None:
     """Register safe Word and PowerPoint generation and upload tools."""
 
     @mcp.tool(
-        name="get_document_capabilities",
+        name="microsoft_get_document_capabilities",
         description=(
             "Report whether local Word and PowerPoint OOXML generation backends "
             "are installed. This tool does not require Microsoft authentication."
@@ -270,7 +270,7 @@ def register_document_tools(mcp: FastMCP) -> None:
         return capabilities
 
     @mcp.tool(
-        name="generate_word_document",
+        name="microsoft_generate_word_document",
         description=(
             "Generate a non-macro Word .docx file from validated paragraphs, "
             "tables, metadata, or a template confined to the configured root."
@@ -285,7 +285,7 @@ def register_document_tools(mcp: FastMCP) -> None:
         return artifact.model_dump(mode="json")
 
     @mcp.tool(
-        name="generate_powerpoint_presentation",
+        name="microsoft_generate_powerpoint_presentation",
         description=(
             "Generate a non-macro PowerPoint .pptx presentation from validated "
             "slides, metadata, or a template confined to the configured root."
@@ -302,7 +302,7 @@ def register_document_tools(mcp: FastMCP) -> None:
         return artifact.model_dump(mode="json")
 
     @mcp.tool(
-        name="generate_and_upload_word_document",
+        name="microsoft_generate_and_upload_word_document",
         description=(
             "Generate a Word .docx document in memory and upload it to a "
             "OneDrive or SharePoint document-library drive path."
@@ -338,7 +338,7 @@ def register_document_tools(mcp: FastMCP) -> None:
         }
 
     @mcp.tool(
-        name="generate_and_upload_powerpoint_presentation",
+        name="microsoft_generate_and_upload_powerpoint_presentation",
         description=(
             "Generate a PowerPoint .pptx presentation in memory and upload it "
             "to a OneDrive or SharePoint document-library drive path."
@@ -380,7 +380,7 @@ def register_power_platform_tools(mcp: FastMCP) -> None:
     """Register supported Dataverse and allowlisted Power Automate tools."""
 
     @mcp.tool(
-        name="get_power_platform_configuration",
+        name="microsoft_get_power_platform_configuration",
         description="Return sanitized Power Platform readiness and named-flow status.",
         tags={"power_platform", "power_automate"},
         annotations={"readOnlyHint": True},
@@ -410,7 +410,7 @@ def register_power_platform_tools(mcp: FastMCP) -> None:
         }
 
     @mcp.tool(
-        name="login_power_platform",
+        name="microsoft_login_power_platform",
         description=(
             "Explicitly acquire delegated tokens for the configured Dataverse "
             "and named-flow resource audiences. May open the broker/browser."
@@ -428,7 +428,7 @@ def register_power_platform_tools(mcp: FastMCP) -> None:
         return {"authenticated": True, "resource_count": len(audiences)}
 
     @mcp.tool(
-        name="list_power_automate_flows",
+        name="microsoft_list_power_automate_flows",
         description="List solution-aware cloud flows through the Dataverse Web API.",
         tags={"power_platform", "power_automate"},
         annotations={"readOnlyHint": True},
@@ -446,7 +446,7 @@ def register_power_platform_tools(mcp: FastMCP) -> None:
         return result.model_dump(mode="json")
 
     @mcp.tool(
-        name="get_power_automate_flow",
+        name="microsoft_get_power_automate_flow",
         description="Get one solution-aware cloud-flow definition from Dataverse.",
         tags={"power_platform", "power_automate"},
         annotations={"readOnlyHint": True},
@@ -458,7 +458,7 @@ def register_power_platform_tools(mcp: FastMCP) -> None:
         return result.model_dump(mode="json")
 
     @mcp.tool(
-        name="activate_power_automate_flow",
+        name="microsoft_activate_power_automate_flow",
         description="Activate a solution-aware cloud flow through Dataverse.",
         tags={"power_platform", "power_automate"},
         annotations={"readOnlyHint": False, "destructiveHint": False},
@@ -479,7 +479,7 @@ def register_power_platform_tools(mcp: FastMCP) -> None:
         return result.model_dump(mode="json")
 
     @mcp.tool(
-        name="deactivate_power_automate_flow",
+        name="microsoft_deactivate_power_automate_flow",
         description="Deactivate a solution-aware cloud flow through Dataverse.",
         tags={"power_platform", "power_automate"},
         annotations={"readOnlyHint": False, "destructiveHint": True},
@@ -495,7 +495,7 @@ def register_power_platform_tools(mcp: FastMCP) -> None:
 
         refused = await guard_destructive(
             ctx,
-            "deactivate_power_automate_flow",
+            "microsoft_deactivate_power_automate_flow",
             {"workflow_id": str(workflow_id)},
             confirm=confirm is True,
         )
@@ -510,7 +510,7 @@ def register_power_platform_tools(mcp: FastMCP) -> None:
         return result.model_dump(mode="json")
 
     @mcp.tool(
-        name="run_power_automate_flow",
+        name="microsoft_run_power_automate_flow",
         description=(
             "Invoke one named, allowlisted, OAuth-protected Power Automate HTTP "
             "trigger. The caller cannot supply a trigger URL."
@@ -535,7 +535,7 @@ def register_power_platform_tools(mcp: FastMCP) -> None:
         return result.model_dump(mode="json")
 
     @mcp.tool(
-        name="list_power_automate_desktop_flows",
+        name="microsoft_list_power_automate_desktop_flows",
         description=(
             "List published Power Automate desktop flows through the documented "
             "Dataverse workflow API; draft inclusion is explicit."
@@ -558,7 +558,7 @@ def register_power_platform_tools(mcp: FastMCP) -> None:
         return result.model_dump(mode="json", by_alias=True)
 
     @mcp.tool(
-        name="get_power_automate_desktop_flow_schema",
+        name="microsoft_get_power_automate_desktop_flow_schema",
         description=(
             "Get the input or output schema for one configured desktop flow. "
             "The caller selects an allowlisted name, never a workflow URL."
@@ -575,7 +575,7 @@ def register_power_platform_tools(mcp: FastMCP) -> None:
         return await _power_platform_client().get_desktop_flow_schema(flow_name, kind)
 
     @mcp.tool(
-        name="run_power_automate_desktop_flow",
+        name="microsoft_run_power_automate_desktop_flow",
         description=(
             "Run one allowlisted Power Automate desktop flow using its fixed "
             "Dataverse connection or connection reference."
@@ -602,7 +602,7 @@ def register_power_platform_tools(mcp: FastMCP) -> None:
         return result.model_dump(mode="json")
 
     @mcp.tool(
-        name="get_power_automate_desktop_flow_run",
+        name="microsoft_get_power_automate_desktop_flow_run",
         description="Get status and timestamps for a Power Automate desktop-flow run.",
         tags={"power_platform", "power_automate", "desktop_flows"},
         annotations={"readOnlyHint": True},
@@ -618,7 +618,7 @@ def register_power_platform_tools(mcp: FastMCP) -> None:
         return result.model_dump(mode="json", by_alias=True)
 
     @mcp.tool(
-        name="get_power_automate_desktop_flow_outputs",
+        name="microsoft_get_power_automate_desktop_flow_outputs",
         description="Read outputs for a completed Power Automate desktop-flow run.",
         tags={"power_platform", "power_automate", "desktop_flows"},
         annotations={"readOnlyHint": True},
@@ -631,7 +631,7 @@ def register_power_platform_tools(mcp: FastMCP) -> None:
         return await _power_platform_client().get_desktop_flow_outputs(flow_session_id)
 
     @mcp.tool(
-        name="cancel_power_automate_desktop_flow_run",
+        name="microsoft_cancel_power_automate_desktop_flow_run",
         description=(
             "Cancel a queued or running desktop flow through Dataverse when "
             "cancellation is explicitly enabled."
@@ -648,7 +648,7 @@ def register_power_platform_tools(mcp: FastMCP) -> None:
 
         refused = await guard_destructive(
             ctx,
-            "cancel_power_automate_desktop_flow_run",
+            "microsoft_cancel_power_automate_desktop_flow_run",
             {"flow_session_id": str(flow_session_id)},
             confirm=confirm is True,
         )
@@ -662,7 +662,7 @@ def register_windows_companion_tools(mcp: FastMCP) -> None:
     """Register the authenticated outbound Windows companion control tools."""
 
     @mcp.tool(
-        name="get_windows_companion_configuration",
+        name="microsoft_get_windows_companion_configuration",
         description="Return sanitized Windows companion device and action readiness.",
         tags={"windows", "devices"},
         annotations={"readOnlyHint": True},
@@ -687,7 +687,7 @@ def register_windows_companion_tools(mcp: FastMCP) -> None:
         }
 
     @mcp.tool(
-        name="login_windows_companion",
+        name="microsoft_login_windows_companion",
         description=(
             "Explicitly acquire a delegated token for the configured Windows "
             "companion control-plane audience. May open the broker/browser."
@@ -708,7 +708,7 @@ def register_windows_companion_tools(mcp: FastMCP) -> None:
         return {"authenticated": True}
 
     @mcp.tool(
-        name="get_windows_device_health",
+        name="microsoft_get_windows_device_health",
         description="Read authenticated outbound-relay health for an allowlisted laptop.",
         tags={"windows", "devices"},
         annotations={"readOnlyHint": True},
@@ -720,7 +720,7 @@ def register_windows_companion_tools(mcp: FastMCP) -> None:
         return result.model_dump(mode="json")
 
     @mcp.tool(
-        name="submit_windows_action",
+        name="microsoft_submit_windows_action",
         description=(
             "Submit one typed allowlisted laptop action through the authenticated "
             "outbound relay. Arbitrary shell, process, and URL execution are absent."
@@ -765,7 +765,7 @@ def register_windows_companion_tools(mcp: FastMCP) -> None:
         return result.model_dump(mode="json")
 
     @mcp.tool(
-        name="get_windows_action_result",
+        name="microsoft_get_windows_action_result",
         description="Read current or final state for a submitted Windows action.",
         tags={"windows", "devices"},
         annotations={"readOnlyHint": True},
@@ -785,7 +785,7 @@ def register_intune_tools(mcp: FastMCP) -> None:
     """Register allowlisted Intune inventory and confirmed remote actions."""
 
     @mcp.tool(
-        name="get_intune_configuration",
+        name="microsoft_get_intune_configuration",
         description=(
             "Return sanitized Intune readiness, device count, and stable v1.0 "
             "remote-action capabilities."
@@ -817,7 +817,7 @@ def register_intune_tools(mcp: FastMCP) -> None:
         }
 
     @mcp.tool(
-        name="list_intune_managed_devices",
+        name="microsoft_list_intune_managed_devices",
         description="List only managed-device IDs explicitly allowlisted for this agent.",
         tags={"intune", "devices"},
         annotations={"readOnlyHint": True},
@@ -829,7 +829,7 @@ def register_intune_tools(mcp: FastMCP) -> None:
         return result.model_dump(mode="json", by_alias=True)
 
     @mcp.tool(
-        name="get_intune_managed_device",
+        name="microsoft_get_intune_managed_device",
         description="Get inventory and compliance data for one allowlisted Intune device.",
         tags={"intune", "devices"},
         annotations={"readOnlyHint": True},
@@ -841,7 +841,7 @@ def register_intune_tools(mcp: FastMCP) -> None:
         return result.model_dump(mode="json", by_alias=True)
 
     @mcp.tool(
-        name="list_intune_detected_apps",
+        name="microsoft_list_intune_detected_apps",
         description=(
             "List tenant-wide Intune detected applications only when that "
             "sensitive inventory capability is explicitly enabled."
@@ -856,7 +856,7 @@ def register_intune_tools(mcp: FastMCP) -> None:
         return result.model_dump(mode="json", by_alias=True)
 
     @mcp.tool(
-        name="sync_intune_device",
+        name="microsoft_sync_intune_device",
         description=(
             "Request an Intune sync for an allowlisted device. Time-bound "
             "confirmation evidence bound to the action and device is required."
@@ -875,7 +875,7 @@ def register_intune_tools(mcp: FastMCP) -> None:
         return result.model_dump(mode="json")
 
     @mcp.tool(
-        name="reboot_intune_device",
+        name="microsoft_reboot_intune_device",
         description=(
             "Immediately reboot an allowlisted Intune device after "
             "time-bound confirmation."
@@ -893,7 +893,7 @@ def register_intune_tools(mcp: FastMCP) -> None:
 
         refused = await guard_destructive(
             ctx,
-            "reboot_intune_device",
+            "microsoft_reboot_intune_device",
             {"device_id": str(device_id)},
             confirm=confirm is True,
         )
@@ -905,7 +905,7 @@ def register_intune_tools(mcp: FastMCP) -> None:
         return result.model_dump(mode="json")
 
     @mcp.tool(
-        name="remote_lock_intune_device",
+        name="microsoft_remote_lock_intune_device",
         description=(
             "Remotely lock an allowlisted Intune device after time-bound "
             "confirmation bound to that device and action."
@@ -924,7 +924,7 @@ def register_intune_tools(mcp: FastMCP) -> None:
         return result.model_dump(mode="json")
 
     @mcp.tool(
-        name="shut_down_intune_device",
+        name="microsoft_shut_down_intune_device",
         description=(
             "Immediately shut down an allowlisted Intune device after "
             "time-bound confirmation."
@@ -942,7 +942,7 @@ def register_intune_tools(mcp: FastMCP) -> None:
 
         refused = await guard_destructive(
             ctx,
-            "shut_down_intune_device",
+            "microsoft_shut_down_intune_device",
             {"device_id": str(device_id)},
             confirm=confirm is True,
         )
@@ -952,7 +952,7 @@ def register_intune_tools(mcp: FastMCP) -> None:
         return result.model_dump(mode="json")
 
     @mcp.tool(
-        name="scan_intune_device_with_defender",
+        name="microsoft_scan_intune_device_with_defender",
         description=(
             "Request a quick or full Microsoft Defender scan on an allowlisted "
             "Intune device with time-bound confirmation."

@@ -11,9 +11,9 @@
   "agent": {
     "kind": "business-role",
     "tools": [
-      "list_microsoft_ingestion_projection",
-      "login_power_platform",
-      "login_windows_companion",
+      "microsoft_list_ingestion_projection",
+      "microsoft_login_power_platform",
+      "microsoft_login_windows_companion",
       "microsoft_add_application_password",
       "microsoft_add_group_member",
       "microsoft_create_agreement",

@@ -26,7 +26,7 @@ available by default. Unknown actions are classified as writes. Non-destructive
 writes require `MICROSOFT_ALLOW_WRITES=true`; destructive actions also need a live
 confirmation (the gateway's approval or the `confirm` argument).
 
-`list_microsoft_ingestion_projection` returns only keyed opaque node identifiers,
+`microsoft_list_ingestion_projection` returns only keyed opaque node identifiers,
 types, and relationships. Arbora validates the signed source manifest and
 commits that projection through the native ChangeEnvelope seam. Projection requires a deployment-owned
 pseudonymization key; neither returns or persists Microsoft content or identity

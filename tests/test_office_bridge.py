@@ -348,9 +348,9 @@ async def test_registration_exposes_individual_policy_classifiable_tools() -> No
 
     names = {tool.name for tool in await mcp.list_tools(run_middleware=False)}
     assert {
-        "create_office_pairing",
-        "list_office_sessions",
-        "get_word_selection_from_office",
-        "write_word_selection_in_office",
-        "delete_powerpoint_slide_in_office",
+        "microsoft_create_office_pairing",
+        "microsoft_list_office_sessions",
+        "microsoft_get_word_selection_from_office",
+        "microsoft_write_word_selection_in_office",
+        "microsoft_delete_powerpoint_slide_in_office",
     } <= names

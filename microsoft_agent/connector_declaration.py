@@ -15,7 +15,7 @@ DECLARATION = ConnectorDeclaration(
     capabilities=(
         CapabilityClaim(id="email", tool="microsoft_list_mail_messages"),
         CapabilityClaim(id="calendar", tool="microsoft_list_calendars"),
-        CapabilityClaim(id="docs", tool="generate_word_document"),
+        CapabilityClaim(id="docs", tool="microsoft_generate_word_document"),
         CapabilityClaim(id="drive", tool="microsoft_list_drives"),
         CapabilityClaim(id="files", tool="microsoft_list_drives"),
         CapabilityClaim(id="sheets", tool="microsoft_get_excel_range"),

@@ -15,6 +15,7 @@ Governing spec: [spec.md](spec.md).
 | T-009 | `CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R010` | `tests/test_agent_rows.py` | The prompt `microsoft-mailbox-coordinator` has exactly one row and the row names only tools the prompt holds. |
 | T-010 | `CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R011` | `tests/test_agent_rows.py` | The prompt `microsoft-security-analyst` has exactly one row and the row names only tools the prompt holds. |
 | T-011 | `CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R012` | `tests/test_connector_declaration.py::test_the_declaration_names_only_what_the_connector_serves` | Test: every named tool and parameter is served. |
+| T-012 | `CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R013` | `tests/test_microsoft_scheme_only.py` | Every served tool is named `microsoft_*`, the 43 renamed tools are served, and no prompt or contract names an unprefixed tool. |
 
 ## Negative and boundary cases
 

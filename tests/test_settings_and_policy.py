@@ -167,12 +167,12 @@ def test_ingestion_pseudonymization_key_rejects_short_values(monkeypatch):
         ("list_mail_messages", ToolRisk.READ),
         ("send_mail", ToolRisk.WRITE),
         ("delete_mail_message", ToolRisk.DESTRUCTIVE),
-        ("cancel_power_automate_desktop_flow_run", ToolRisk.DESTRUCTIVE),
+        ("microsoft_cancel_power_automate_desktop_flow_run", ToolRisk.DESTRUCTIVE),
         ("wipe_managed_device", ToolRisk.DESTRUCTIVE),
-        ("get_word_selection_from_office", ToolRisk.READ),
-        ("write_word_selection_in_office", ToolRisk.WRITE),
-        ("delete_powerpoint_slide_in_office", ToolRisk.DESTRUCTIVE),
-        ("list_microsoft_ingestion_projection", ToolRisk.READ),
+        ("microsoft_get_word_selection_from_office", ToolRisk.READ),
+        ("microsoft_write_word_selection_in_office", ToolRisk.WRITE),
+        ("microsoft_delete_powerpoint_slide_in_office", ToolRisk.DESTRUCTIVE),
+        ("microsoft_list_ingestion_projection", ToolRisk.READ),
     ],
 )
 def test_tool_risk_classification(tool_name, risk):

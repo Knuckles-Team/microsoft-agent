@@ -11,8 +11,8 @@
   "agent": {
     "kind": "business-role",
     "tools": [
-      "login_power_platform",
-      "login_windows_companion",
+      "microsoft_login_power_platform",
+      "microsoft_login_windows_companion",
       "microsoft_create_subject_rights_request",
       "microsoft_dismiss_risky_user",
       "microsoft_get_directory_audit",

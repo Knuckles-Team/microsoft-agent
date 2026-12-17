@@ -11,8 +11,8 @@
   "agent": {
     "kind": "business-role",
     "tools": [
-      "login_power_platform",
-      "login_windows_companion",
+      "microsoft_login_power_platform",
+      "microsoft_login_windows_companion",
       "microsoft_create_excel_chart",
       "microsoft_create_file_storage_container",
       "microsoft_create_onenote_page",

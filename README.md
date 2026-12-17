@@ -80,39 +80,39 @@ and MCP caller identity are separate boundaries and both must be configured.
 
 | MCP Tool | Toggle Env Var | Description |
 |----------|----------------|-------------|
-| `activate_power_automate_flow` | `POWER_PLATFORMTOOL` | Activate a solution-aware cloud flow through Dataverse. |
-| `add_powerpoint_slide_in_office` | `DOCUMENTSTOOL` | Append a slide in a paired, open PowerPoint task pane. |
-| `cancel_power_automate_desktop_flow_run` | `POWER_PLATFORMTOOL` | Cancel a queued or running desktop flow through Dataverse when cancellation is explicitly enabled. |
-| `create_office_pairing` | `DOCUMENTSTOOL` | Create a five-minute, one-time pairing secret for a visible Word or PowerPoint task pane. Give the secret only to the intended user. |
-| `deactivate_power_automate_flow` | `POWER_PLATFORMTOOL` | Deactivate a solution-aware cloud flow through Dataverse. |
-| `delete_powerpoint_slide_in_office` | `DOCUMENTSTOOL` | Delete one numbered slide in a paired, open PowerPoint task pane. |
-| `generate_and_upload_powerpoint_presentation` | `DOCUMENTTOOL` | Generate a PowerPoint .pptx presentation in memory and upload it to a OneDrive or SharePoint document-library drive path. |
-| `generate_and_upload_word_document` | `DOCUMENTTOOL` | Generate a Word .docx document in memory and upload it to a OneDrive or SharePoint document-library drive path. |
-| `generate_powerpoint_presentation` | `DOCUMENTTOOL` | Generate a non-macro PowerPoint .pptx presentation from validated slides, metadata, or a template confined to the configured root. |
-| `generate_word_document` | `DOCUMENTTOOL` | Generate a non-macro Word .docx file from validated paragraphs, tables, metadata, or a template confined to the configured root. |
-| `get_document_capabilities` | `DOCUMENTTOOL` | Report whether local Word and PowerPoint OOXML generation backends are installed. This tool does not require Microsoft authentication. |
-| `get_intune_configuration` | `INTUNETOOL` | Return sanitized Intune readiness, device count, and stable v1.0 remote-action capabilities. |
-| `get_intune_managed_device` | `INTUNETOOL` | Get inventory and compliance data for one allowlisted Intune device. |
-| `get_office_command_result` | `DOCUMENTSTOOL` | Get the state or retained typed result of an Office bridge command. |
-| `get_power_automate_desktop_flow_outputs` | `POWER_PLATFORMTOOL` | Read outputs for a completed Power Automate desktop-flow run. |
-| `get_power_automate_desktop_flow_run` | `POWER_PLATFORMTOOL` | Get status and timestamps for a Power Automate desktop-flow run. |
-| `get_power_automate_desktop_flow_schema` | `POWER_PLATFORMTOOL` | Get the input or output schema for one configured desktop flow. The caller selects an allowlisted name, never a workflow URL. |
-| `get_power_automate_flow` | `POWER_PLATFORMTOOL` | Get one solution-aware cloud-flow definition from Dataverse. |
-| `get_power_platform_configuration` | `POWER_PLATFORMTOOL` | Return sanitized Power Platform readiness and named-flow status. |
-| `get_windows_action_result` | `WINDOWS_COMPANIONTOOL` | Read current or final state for a submitted Windows action. |
-| `get_windows_companion_configuration` | `WINDOWS_COMPANIONTOOL` | Return sanitized Windows companion device and action readiness. |
-| `get_windows_device_health` | `WINDOWS_COMPANIONTOOL` | Read authenticated outbound-relay health for an allowlisted laptop. |
-| `get_word_selection_from_office` | `DOCUMENTSTOOL` | Read the current selection from a paired, open Word task pane. |
-| `insert_powerpoint_text_box_in_office` | `DOCUMENTSTOOL` | Insert a positioned text box in a paired, open PowerPoint task pane. |
-| `list_intune_detected_apps` | `INTUNETOOL` | List tenant-wide Intune detected applications only when that sensitive inventory capability is explicitly enabled. |
-| `list_intune_managed_devices` | `INTUNETOOL` | List only managed-device IDs explicitly allowlisted for this agent. |
-| `list_microsoft_ingestion_projection` | `KGTOOL` | Return only keyed opaque nodes and structural relationships. |
-| `list_office_sessions` | `DOCUMENTSTOOL` | List paired, currently connected Office task panes without secrets. |
-| `list_power_automate_desktop_flows` | `POWER_PLATFORMTOOL` | List published Power Automate desktop flows through the documented Dataverse workflow API; draft inclusion is explicit. |
-| `list_power_automate_flows` | `POWER_PLATFORMTOOL` | List solution-aware cloud flows through the Dataverse Web API. |
-| `list_powerpoint_slides_in_office` | `DOCUMENTSTOOL` | List slides in a paired, open PowerPoint task pane. |
-| `login_power_platform` | `POWER_PLATFORMTOOL` | Explicitly acquire delegated tokens for the configured Dataverse and named-flow resource audiences. May open the broker/browser. |
-| `login_windows_companion` | `WINDOWS_COMPANIONTOOL` | Explicitly acquire a delegated token for the configured Windows companion control-plane audience. May open the broker/browser. |
+| `microsoft_activate_power_automate_flow` | `POWER_PLATFORMTOOL` | Activate a solution-aware cloud flow through Dataverse. |
+| `microsoft_add_powerpoint_slide_in_office` | `DOCUMENTSTOOL` | Append a slide in a paired, open PowerPoint task pane. |
+| `microsoft_cancel_power_automate_desktop_flow_run` | `POWER_PLATFORMTOOL` | Cancel a queued or running desktop flow through Dataverse when cancellation is explicitly enabled. |
+| `microsoft_create_office_pairing` | `DOCUMENTSTOOL` | Create a five-minute, one-time pairing secret for a visible Word or PowerPoint task pane. Give the secret only to the intended user. |
+| `microsoft_deactivate_power_automate_flow` | `POWER_PLATFORMTOOL` | Deactivate a solution-aware cloud flow through Dataverse. |
+| `microsoft_delete_powerpoint_slide_in_office` | `DOCUMENTSTOOL` | Delete one numbered slide in a paired, open PowerPoint task pane. |
+| `microsoft_generate_and_upload_powerpoint_presentation` | `DOCUMENTTOOL` | Generate a PowerPoint .pptx presentation in memory and upload it to a OneDrive or SharePoint document-library drive path. |
+| `microsoft_generate_and_upload_word_document` | `DOCUMENTTOOL` | Generate a Word .docx document in memory and upload it to a OneDrive or SharePoint document-library drive path. |
+| `microsoft_generate_powerpoint_presentation` | `DOCUMENTTOOL` | Generate a non-macro PowerPoint .pptx presentation from validated slides, metadata, or a template confined to the configured root. |
+| `microsoft_generate_word_document` | `DOCUMENTTOOL` | Generate a non-macro Word .docx file from validated paragraphs, tables, metadata, or a template confined to the configured root. |
+| `microsoft_get_document_capabilities` | `DOCUMENTTOOL` | Report whether local Word and PowerPoint OOXML generation backends are installed. This tool does not require Microsoft authentication. |
+| `microsoft_get_intune_configuration` | `INTUNETOOL` | Return sanitized Intune readiness, device count, and stable v1.0 remote-action capabilities. |
+| `microsoft_get_intune_managed_device` | `INTUNETOOL` | Get inventory and compliance data for one allowlisted Intune device. |
+| `microsoft_get_office_command_result` | `DOCUMENTSTOOL` | Get the state or retained typed result of an Office bridge command. |
+| `microsoft_get_power_automate_desktop_flow_outputs` | `POWER_PLATFORMTOOL` | Read outputs for a completed Power Automate desktop-flow run. |
+| `microsoft_get_power_automate_desktop_flow_run` | `POWER_PLATFORMTOOL` | Get status and timestamps for a Power Automate desktop-flow run. |
+| `microsoft_get_power_automate_desktop_flow_schema` | `POWER_PLATFORMTOOL` | Get the input or output schema for one configured desktop flow. The caller selects an allowlisted name, never a workflow URL. |
+| `microsoft_get_power_automate_flow` | `POWER_PLATFORMTOOL` | Get one solution-aware cloud-flow definition from Dataverse. |
+| `microsoft_get_power_platform_configuration` | `POWER_PLATFORMTOOL` | Return sanitized Power Platform readiness and named-flow status. |
+| `microsoft_get_windows_action_result` | `WINDOWS_COMPANIONTOOL` | Read current or final state for a submitted Windows action. |
+| `microsoft_get_windows_companion_configuration` | `WINDOWS_COMPANIONTOOL` | Return sanitized Windows companion device and action readiness. |
+| `microsoft_get_windows_device_health` | `WINDOWS_COMPANIONTOOL` | Read authenticated outbound-relay health for an allowlisted laptop. |
+| `microsoft_get_word_selection_from_office` | `DOCUMENTSTOOL` | Read the current selection from a paired, open Word task pane. |
+| `microsoft_insert_powerpoint_text_box_in_office` | `DOCUMENTSTOOL` | Insert a positioned text box in a paired, open PowerPoint task pane. |
+| `microsoft_list_intune_detected_apps` | `INTUNETOOL` | List tenant-wide Intune detected applications only when that sensitive inventory capability is explicitly enabled. |
+| `microsoft_list_intune_managed_devices` | `INTUNETOOL` | List only managed-device IDs explicitly allowlisted for this agent. |
+| `microsoft_list_ingestion_projection` | `KGTOOL` | Return only keyed opaque nodes and structural relationships. |
+| `microsoft_list_office_sessions` | `DOCUMENTSTOOL` | List paired, currently connected Office task panes without secrets. |
+| `microsoft_list_power_automate_desktop_flows` | `POWER_PLATFORMTOOL` | List published Power Automate desktop flows through the documented Dataverse workflow API; draft inclusion is explicit. |
+| `microsoft_list_power_automate_flows` | `POWER_PLATFORMTOOL` | List solution-aware cloud flows through the Dataverse Web API. |
+| `microsoft_list_powerpoint_slides_in_office` | `DOCUMENTSTOOL` | List slides in a paired, open PowerPoint task pane. |
+| `microsoft_login_power_platform` | `POWER_PLATFORMTOOL` | Explicitly acquire delegated tokens for the configured Dataverse and named-flow resource audiences. May open the broker/browser. |
+| `microsoft_login_windows_companion` | `WINDOWS_COMPANIONTOOL` | Explicitly acquire a delegated token for the configured Windows companion control-plane audience. May open the broker/browser. |
 | `microsoft_admin` | `ADMINTOOL` | Manage microsoft admin operations. |
 | `microsoft_agreements` | `AGREEMENTSTOOL` | Manage microsoft agreements operations. |
 | `microsoft_applications` | `APPLICATIONSTOOL` | Manage microsoft applications operations. |
@@ -149,16 +149,16 @@ and MCP caller identity are separate boundaries and both must be configured.
 | `microsoft_tasks` | `TASKSTOOL` | Manage microsoft tasks operations. |
 | `microsoft_teams` | `TEAMSTOOL` | Manage microsoft teams operations. |
 | `microsoft_user` | `USERTOOL` | Manage microsoft user operations. |
-| `reboot_intune_device` | `INTUNETOOL` | Immediately reboot an allowlisted Intune device after time-bound confirmation. |
-| `remote_lock_intune_device` | `INTUNETOOL` | Remotely lock an allowlisted Intune device after time-bound confirmation bound to that device and action. |
-| `replace_word_placeholders_in_office` | `DOCUMENTSTOOL` | Replace a literal placeholder throughout a paired, open Word document. |
-| `run_power_automate_desktop_flow` | `POWER_PLATFORMTOOL` | Run one allowlisted Power Automate desktop flow using its fixed Dataverse connection or connection reference. |
-| `run_power_automate_flow` | `POWER_PLATFORMTOOL` | Invoke one named, allowlisted, OAuth-protected Power Automate HTTP trigger. The caller cannot supply a trigger URL. |
-| `scan_intune_device_with_defender` | `INTUNETOOL` | Request a quick or full Microsoft Defender scan on an allowlisted Intune device with time-bound confirmation. |
-| `shut_down_intune_device` | `INTUNETOOL` | Immediately shut down an allowlisted Intune device after time-bound confirmation. |
-| `submit_windows_action` | `WINDOWS_COMPANIONTOOL` | Submit one typed allowlisted laptop action through the authenticated outbound relay. Arbitrary shell, process, and URL execution are absent. |
-| `sync_intune_device` | `INTUNETOOL` | Request an Intune sync for an allowlisted device. Time-bound confirmation evidence bound to the action and device is required. |
-| `write_word_selection_in_office` | `DOCUMENTSTOOL` | Write bounded text at the selection in a paired, open Word task pane. |
+| `microsoft_reboot_intune_device` | `INTUNETOOL` | Immediately reboot an allowlisted Intune device after time-bound confirmation. |
+| `microsoft_remote_lock_intune_device` | `INTUNETOOL` | Remotely lock an allowlisted Intune device after time-bound confirmation bound to that device and action. |
+| `microsoft_replace_word_placeholders_in_office` | `DOCUMENTSTOOL` | Replace a literal placeholder throughout a paired, open Word document. |
+| `microsoft_run_power_automate_desktop_flow` | `POWER_PLATFORMTOOL` | Run one allowlisted Power Automate desktop flow using its fixed Dataverse connection or connection reference. |
+| `microsoft_run_power_automate_flow` | `POWER_PLATFORMTOOL` | Invoke one named, allowlisted, OAuth-protected Power Automate HTTP trigger. The caller cannot supply a trigger URL. |
+| `microsoft_scan_intune_device_with_defender` | `INTUNETOOL` | Request a quick or full Microsoft Defender scan on an allowlisted Intune device with time-bound confirmation. |
+| `microsoft_shut_down_intune_device` | `INTUNETOOL` | Immediately shut down an allowlisted Intune device after time-bound confirmation. |
+| `microsoft_submit_windows_action` | `WINDOWS_COMPANIONTOOL` | Submit one typed allowlisted laptop action through the authenticated outbound relay. Arbitrary shell, process, and URL execution are absent. |
+| `microsoft_sync_intune_device` | `INTUNETOOL` | Request an Intune sync for an allowlisted device. Time-bound confirmation evidence bound to the action and device is required. |
+| `microsoft_write_word_selection_in_office` | `DOCUMENTSTOOL` | Write bounded text at the selection in a paired, open Word task pane. |
 
 #### Verbose 1:1 API-mapped tools (`MCP_TOOL_MODE=verbose` or `both`)
 

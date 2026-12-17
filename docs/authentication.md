@@ -78,8 +78,8 @@ profile. Application and workload identities always request Graph's `.default`
 scope, so their app roles must be consented in Entra.
 
 Dataverse and the Windows companion API are separate OAuth resources. After
-the normal `login` succeeds in delegated mode, call `login_power_platform` and
-`login_windows_companion` once for the integrations the operator configured. Those
+the normal `login` succeeds in delegated mode, call `microsoft_login_power_platform` and
+`microsoft_login_windows_companion` once for the integrations the operator configured. Those
 tools request consent only for resource audiences already allowlisted in the
 protected integration configuration; ordinary tool calls never open an
 interactive prompt or choose an arbitrary audience. Application, managed, and

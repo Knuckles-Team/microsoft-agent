@@ -36,7 +36,7 @@ Integration operations. The ingestion projection returns keyed opaque nodes only
    Verify there is no duplicate before creating.
 2. Create the resource with `microsoft_create_subscription` or `microsoft_create_external_connection`.
    Verify the response returns an id and the expected expiry or state.
-3. Search with `microsoft_search_query` or project structure with `list_microsoft_ingestion_projection` using a bounded request.
+3. Search with `microsoft_search_query` or project structure with `microsoft_list_ingestion_projection` using a bounded request.
    Verify the result count stays within the requested limit.
 4. Renew or remove with `microsoft_update_subscription` or `microsoft_delete_subscription`.
    Verify `microsoft_get_subscription` shows the new expiry or no longer finds it.
@@ -55,7 +55,7 @@ R = read-only, W = changes data, D = destructive (needs approval). Parameters in
 
 | Tool | Kind | Inputs |
 |---|---|---|
-| `list_microsoft_ingestion_projection` | W | drive_id, drive_item_id, kind, params_json |
+| `microsoft_list_ingestion_projection` | W | drive_id, drive_item_id, kind, params_json |
 | `microsoft_create_external_connection` | W | data, params |
 | `microsoft_create_subscription` | W | data, params |
 | `microsoft_delete_external_connection` | D | confirm, connection_id, params |
@@ -74,4 +74,4 @@ Each task is a tool-use contract the platform serves; steps run in this order.
 - `integration-external-connection`: `microsoft_get_external_connection` -> `microsoft_list_external_connections` -> `microsoft_create_external_connection` -> `microsoft_delete_external_connection`
 - `integration-subscription`: `microsoft_get_subscription` -> `microsoft_list_subscriptions` -> `microsoft_create_subscription` -> `microsoft_update_subscription` -> `microsoft_delete_subscription`
 - `integration-read-records`: `microsoft_search_query`
-- `integration-change-records`: `list_microsoft_ingestion_projection`
+- `integration-change-records`: `microsoft_list_ingestion_projection`

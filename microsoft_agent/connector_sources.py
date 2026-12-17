@@ -13,7 +13,7 @@ CONNECTOR: str = "microsoft-mcp"
 
 SOURCES: tuple[Any, ...] = (
     source_meta(
-        tool="list_microsoft_ingestion_projection",
+        tool="microsoft_list_ingestion_projection",
         source_id="microsoft-user-structure",
         record_type="microsoft-person-reference",
         id_field="id",

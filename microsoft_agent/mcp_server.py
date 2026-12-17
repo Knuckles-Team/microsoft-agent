@@ -117,7 +117,7 @@ def register_kg_tools(mcp: FastMCP):
         return kg_ingest._records(response)
 
     @mcp.tool(tags={"kg", "read"})
-    async def list_microsoft_ingestion_projection(
+    async def microsoft_list_ingestion_projection(
         kind: str = Field(
             default="messages",
             description="Projection kind: messages, events, files, or users.",

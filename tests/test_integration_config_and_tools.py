@@ -81,13 +81,13 @@ async def test_all_integration_tool_families_register() -> None:
     names = {tool.name for tool in await mcp.list_tools()}
 
     assert {
-        "generate_word_document",
-        "generate_powerpoint_presentation",
-        "generate_and_upload_word_document",
-        "list_power_automate_flows",
-        "run_power_automate_flow",
-        "get_windows_device_health",
-        "submit_windows_action",
-        "list_intune_managed_devices",
-        "sync_intune_device",
+        "microsoft_generate_word_document",
+        "microsoft_generate_powerpoint_presentation",
+        "microsoft_generate_and_upload_word_document",
+        "microsoft_list_power_automate_flows",
+        "microsoft_run_power_automate_flow",
+        "microsoft_get_windows_device_health",
+        "microsoft_submit_windows_action",
+        "microsoft_list_intune_managed_devices",
+        "microsoft_sync_intune_device",
     } <= names

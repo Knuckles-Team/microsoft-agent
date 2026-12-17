@@ -11,8 +11,8 @@
   "agent": {
     "kind": "business-role",
     "tools": [
-      "login_power_platform",
-      "login_windows_companion",
+      "microsoft_login_power_platform",
+      "microsoft_login_windows_companion",
       "microsoft_add_mail_attachment",
       "microsoft_create_calendar_event",
       "microsoft_create_draft_email",

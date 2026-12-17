@@ -14,12 +14,12 @@ DECLARED_GRAPH = (
     "update_organization wipe_managed_device"
 ).split()
 HAND_WRITTEN = (
-    "delete_powerpoint_slide_in_office",
-    "cancel_power_automate_desktop_flow_run",
-    "deactivate_power_automate_flow",
-    "reboot_intune_device",
-    "shut_down_intune_device",
-    "submit_windows_action",
+    "microsoft_delete_powerpoint_slide_in_office",
+    "microsoft_cancel_power_automate_desktop_flow_run",
+    "microsoft_deactivate_power_automate_flow",
+    "microsoft_reboot_intune_device",
+    "microsoft_shut_down_intune_device",
+    "microsoft_submit_windows_action",
 )
 
 
@@ -75,12 +75,12 @@ async def test_hand_written_tool_refuses_without_confirmation(monkeypatch):
         return {"cancelled": True, "operation": operation}
 
     monkeypatch.setattr("microsoft_agent.office_bridge.guard_destructive", refuse)
-    tool = await server.get_tool("delete_powerpoint_slide_in_office")
+    tool = await server.get_tool("microsoft_delete_powerpoint_slide_in_office")
     result = await tool.fn(
         session_id="00000000-0000-4000-8000-000000000000", slide_number=1
     )
     assert result == {
         "cancelled": True,
-        "operation": "delete_powerpoint_slide_in_office",
+        "operation": "microsoft_delete_powerpoint_slide_in_office",
     }
-    assert called == [("delete_powerpoint_slide_in_office", False)]
+    assert called == [("microsoft_delete_powerpoint_slide_in_office", False)]

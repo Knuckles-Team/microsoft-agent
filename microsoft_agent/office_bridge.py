@@ -957,7 +957,7 @@ def register_office_bridge(
     bridge = store or get_office_bridge_store()
 
     @mcp.tool(
-        name="create_office_pairing",
+        name="microsoft_create_office_pairing",
         description=(
             "Create a five-minute, one-time pairing secret for a visible Word or "
             "PowerPoint task pane. Give the secret only to the intended user."
@@ -972,7 +972,7 @@ def register_office_bridge(
         return grant.model_dump(mode="json")
 
     @mcp.tool(
-        name="list_office_sessions",
+        name="microsoft_list_office_sessions",
         description="List paired, currently connected Office task panes without secrets.",
         tags={"documents", "office"},
         annotations={"readOnlyHint": True},
@@ -984,7 +984,7 @@ def register_office_bridge(
         return [item.model_dump(mode="json") for item in sessions]
 
     @mcp.tool(
-        name="get_office_command_result",
+        name="microsoft_get_office_command_result",
         description="Get the state or retained typed result of an Office bridge command.",
         tags={"documents", "office"},
         annotations={"readOnlyHint": True},
@@ -995,7 +995,7 @@ def register_office_bridge(
         return (await bridge.get_command(command_id)).model_dump(mode="json")
 
     @mcp.tool(
-        name="get_word_selection_from_office",
+        name="microsoft_get_word_selection_from_office",
         description="Read the current selection from a paired, open Word task pane.",
         tags={"documents", "word", "office"},
         annotations={"readOnlyHint": True},
@@ -1011,7 +1011,7 @@ def register_office_bridge(
         )
 
     @mcp.tool(
-        name="write_word_selection_in_office",
+        name="microsoft_write_word_selection_in_office",
         description="Write bounded text at the selection in a paired, open Word task pane.",
         tags={"documents", "word", "office"},
         annotations={"readOnlyHint": False, "destructiveHint": False},
@@ -1032,7 +1032,7 @@ def register_office_bridge(
         )
 
     @mcp.tool(
-        name="replace_word_placeholders_in_office",
+        name="microsoft_replace_word_placeholders_in_office",
         description="Replace a literal placeholder throughout a paired, open Word document.",
         tags={"documents", "word", "office"},
         annotations={"readOnlyHint": False, "destructiveHint": False},
@@ -1055,7 +1055,7 @@ def register_office_bridge(
         )
 
     @mcp.tool(
-        name="list_powerpoint_slides_in_office",
+        name="microsoft_list_powerpoint_slides_in_office",
         description="List slides in a paired, open PowerPoint task pane.",
         tags={"documents", "powerpoint", "office"},
         annotations={"readOnlyHint": True},
@@ -1071,7 +1071,7 @@ def register_office_bridge(
         )
 
     @mcp.tool(
-        name="add_powerpoint_slide_in_office",
+        name="microsoft_add_powerpoint_slide_in_office",
         description="Append a slide in a paired, open PowerPoint task pane.",
         tags={"documents", "powerpoint", "office"},
         annotations={"readOnlyHint": False, "destructiveHint": False},
@@ -1087,7 +1087,7 @@ def register_office_bridge(
         )
 
     @mcp.tool(
-        name="delete_powerpoint_slide_in_office",
+        name="microsoft_delete_powerpoint_slide_in_office",
         description="Delete one numbered slide in a paired, open PowerPoint task pane.",
         tags={"documents", "powerpoint", "office"},
         annotations={"readOnlyHint": False, "destructiveHint": True},
@@ -1103,7 +1103,7 @@ def register_office_bridge(
 
         refused = await guard_destructive(
             ctx,
-            "delete_powerpoint_slide_in_office",
+            "microsoft_delete_powerpoint_slide_in_office",
             {"session_id": str(session_id), "slide_number": slide_number},
             confirm=confirm is True,
         )
@@ -1117,7 +1117,7 @@ def register_office_bridge(
         )
 
     @mcp.tool(
-        name="insert_powerpoint_text_box_in_office",
+        name="microsoft_insert_powerpoint_text_box_in_office",
         description="Insert a positioned text box in a paired, open PowerPoint task pane.",
         tags={"documents", "powerpoint", "office"},
         annotations={"readOnlyHint": False, "destructiveHint": False},

@@ -28,7 +28,7 @@ from the installed MCP server before using any family.
 ## Zero-PII graph workflow
 
 1. Confirm the pseudonymization-key and graph-session doctor gates.
-2. Use `list_microsoft_ingestion_projection` to inspect only opaque nodes and
+2. Use `microsoft_list_ingestion_projection` to inspect only opaque nodes and
    structural relationships.
 3. Confirm no provider identifier or content appears in the result.
 4. Delegate manifest validation and ChangeEnvelope materialization to Arbora.

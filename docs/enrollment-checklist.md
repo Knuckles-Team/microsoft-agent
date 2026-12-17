@@ -20,7 +20,7 @@ needed for build or test.
 7. Run `microsoft-config --require-identity`, then
    `microsoft-mcp --transport stdio`; call `get_microsoft_configuration`,
    then `login` for delegated mode and `verify_login`. If configured, call
-   `login_power_platform` and `login_windows_companion` to grant the separate
+   `microsoft_login_power_platform` and `microsoft_login_windows_companion` to grant the separate
    resource-audience consents.
 8. Verify one read in each consented service: latest mail, calendar, a drive,
    selected SharePoint site, Teams, Dataverse flow list, and Intune device.
