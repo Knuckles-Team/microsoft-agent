@@ -1,4 +1,4 @@
-"""Every hand-written tool states its effect (CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R012)."""
+"""Every hand-written tool states its effect (CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R021)."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ import sys
 import pytest
 from scion_sdk.mcp.declared_effects import declared_effects
 
-pytestmark = pytest.mark.spec("CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R012")
+pytestmark = pytest.mark.spec("CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R021")
 
 PACKAGE = "microsoft_agent"
 

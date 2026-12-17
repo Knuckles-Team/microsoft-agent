@@ -88,6 +88,8 @@
     },
     "guardrails": {
       "approval_required": [
+        "microsoft_create_calendar_event",
+        "microsoft_create_specific_calendar_event",
         "microsoft_delete_calendar_event",
         "microsoft_delete_mail_attachment",
         "microsoft_delete_mail_message",
@@ -95,7 +97,9 @@
         "microsoft_delete_outlook_contact",
         "microsoft_delete_specific_calendar_event",
         "microsoft_send_mail",
-        "microsoft_send_shared_mailbox_mail"
+        "microsoft_send_shared_mailbox_mail",
+        "microsoft_update_calendar_event",
+        "microsoft_update_specific_calendar_event"
       ],
       "never": [
         "Expose a token, secret or credential value.",

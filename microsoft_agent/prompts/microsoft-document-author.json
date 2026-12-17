@@ -66,6 +66,7 @@
     },
     "guardrails": {
       "approval_required": [
+        "microsoft_create_booking_appointment",
         "microsoft_delete_powerpoint_slide_in_office"
       ],
       "never": [

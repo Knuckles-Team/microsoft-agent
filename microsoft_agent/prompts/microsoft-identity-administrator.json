@@ -122,8 +122,15 @@
     },
     "guardrails": {
       "approval_required": [
+        "microsoft_add_application_password",
+        "microsoft_add_group_member",
+        "microsoft_create_agreement",
+        "microsoft_create_application",
         "microsoft_create_conditional_access_policy",
+        "microsoft_create_domain",
+        "microsoft_create_invitation",
         "microsoft_create_role_assignment",
+        "microsoft_create_service_principal",
         "microsoft_delete_agreement",
         "microsoft_delete_application",
         "microsoft_delete_conditional_access_policy",
@@ -135,12 +142,12 @@
         "microsoft_delete_subscription",
         "microsoft_remove_application_password",
         "microsoft_remove_group_member",
-        "microsoft_add_application_password",
-        "microsoft_create_application",
-        "microsoft_create_service_principal",
         "microsoft_restore_deleted_item",
+        "microsoft_update_application",
         "microsoft_update_conditional_access_policy",
-        "microsoft_update_organization"
+        "microsoft_update_organization",
+        "microsoft_update_service_principal",
+        "microsoft_verify_domain"
       ],
       "never": [
         "Expose a token, secret or credential value.",

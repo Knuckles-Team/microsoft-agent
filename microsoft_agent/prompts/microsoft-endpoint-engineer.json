@@ -80,17 +80,21 @@
     },
     "guardrails": {
       "approval_required": [
+        "microsoft_activate_power_automate_flow",
         "microsoft_cancel_power_automate_desktop_flow_run",
-        "microsoft_retire_managed_device",
-        "microsoft_submit_print_document",
-        "microsoft_wipe_managed_device",
+        "microsoft_deactivate_power_automate_flow",
         "microsoft_reboot_intune_device",
         "microsoft_remote_lock_intune_device",
+        "microsoft_retire_managed_device",
         "microsoft_run_power_automate_desktop_flow",
         "microsoft_run_power_automate_flow",
+        "microsoft_scan_intune_device_with_defender",
         "microsoft_shut_down_intune_device",
+        "microsoft_start_print_job",
+        "microsoft_submit_print_document",
         "microsoft_submit_windows_action",
-        "microsoft_deactivate_power_automate_flow"
+        "microsoft_sync_intune_device",
+        "microsoft_wipe_managed_device"
       ],
       "never": [
         "Expose a token, secret or credential value.",
