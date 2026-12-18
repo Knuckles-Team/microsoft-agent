@@ -5371,7 +5371,7 @@ ROLES = (
 #: What each hand-written tool does: read, write (adds or edits, recoverable) or destructive
 #: (overwrites, deletes, sends, runs code or changes access); served as the tool's annotations.
 EFFECTS = {
-    "list_microsoft_ingestion_projection": "read",
+    "microsoft_list_ingestion_projection": "read",
     "microsoft_activate_power_automate_flow": "destructive",
     "microsoft_add_group_member": "destructive",
     "microsoft_add_mail_attachment": "write",
