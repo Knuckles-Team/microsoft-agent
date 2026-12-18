@@ -1,4 +1,7 @@
 # Microsoft Agent
+
+[![Pages](https://img.shields.io/badge/pages-knuckles--team.github.io/microsoft--agent-blue)](https://knuckles-team.github.io/microsoft-agent/) [![Canopy](https://img.shields.io/badge/canopy-microsoft--agent-green)](https://knuckles-team.github.io/architecture/#repo=microsoft-agent) [![Org](https://img.shields.io/badge/org-knuckles--team-lightgrey)](https://knuckles-team.github.io/)
+
 ## CLI or API | MCP
 
 ![PyPI - Version](https://img.shields.io/pypi/v/microsoft-agent)
