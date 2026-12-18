@@ -11,7 +11,7 @@ Governing spec: [spec.md](spec.md).
 | T-007 | `CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R008` | `tests/test_agent_rows.py` | The prompt `microsoft-endpoint-engineer` has exactly one row and the row names only tools the prompt holds. |
 | T-009 | `CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R010` | `tests/test_agent_rows.py` | The prompt `microsoft-mailbox-coordinator` has exactly one row and the row names only tools the prompt holds. |
 | T-011 | `CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R012` | `tests/test_connector_declaration.py::test_the_declaration_names_only_what_the_connector_serves` | Test: every named tool and parameter is served. |
-| T-012 | `CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R013` | `tests/test_microsoft_scheme_only.py` | Every served tool is named `microsoft_*`, the 43 renamed tools are served, and no prompt or contract names an unprefixed tool. |
+| T-012 | `CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R013` | `tests/test_microsoft_scheme_only.py` | Every served tool is named `microsoft_*`, the 43 renamed tools are served, and no prompt or contract names an unprefixed tool. The previous release's tool names are each served, retired with a declared successor, or declared removed. |
 
 ## Negative and boundary cases
 
