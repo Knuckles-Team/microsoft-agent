@@ -44,16 +44,43 @@ The fleet operator and the engine rely on this behaviour of ``: its pack adds te
 
 - **FR-001**: Default content. Rows: `CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R001`.
 - **FR-002**: The pack extends only the core ontology. Rows: `CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R003`.
+- **FR-003**: Closed output models and explicit tool effects. Rows: `CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005`.
 
 ## Success Criteria
 
 - **SC-001**: `resources/list` includes `skill://` and `ontology://`; `prompts/list` includes each packaged prompt. Rows: `CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R001`.
 - **SC-002**: The served Turtle declares none of the listed core terms. Rows: `CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R003`.
+- **SC-003**: every read tool returning configuration or credential-capable data has a closed named output model; value-bearing tools are destructive; every write tool is explicitly declared destructive. Rows: `CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005`.
 
 ## Assumptions
 
 - The `microsoft-agent` package keeps the entry point and module layout named in the rows.
 - The shared SDK supplies the transport, authentication, retry and certification helpers the rows reuse.
+
+## Cross-connector use cases
+
+The Microsoft Graph classes join with the classes other fleet connectors serve through the keyed opaque identifiers the core ontology carries; each competency question joins the microsoft pack with the atlassian-agent and nextcloud-agent packs, which extend the same core classes. Instances use keyed opaque identifiers; provider names, addresses and content are not properties in this projection.
+
+### CQ-1 Which people who sent or received a Microsoft mail message also report Jira issues or hold a nextcloud identity?
+
+- Join keys: the keyed opaque person identifier the core Person node carries; the atlassian-agent issue reporter and the nextcloud-agent identity user resolve to the same keyed person node
+- OWL: the microsoft sentBy and sentTo properties relate core:Message to core:Person; the atlassian reportedBy property relates an Issue to core:Person; the microsoft organizedBy and hasAttendee properties relate core:Event to core:Person
+- SHACL: a message or event node declares only the structural properties of the connector pack, and each sentBy, sentTo, organizedBy and hasAttendee edge targets a keyed core:Person node; no property carries a name, address or display value
+- UQL: SELECT ?m ?p WHERE { ?m a core:Message ; microsoft:sentBy ?p }
+
+### CQ-2 Which Microsoft drive items are files the nextcloud-agent pack versions or shares, and which people own them?
+
+- Join keys: the keyed opaque file identifier the core File node carries; the microsoft DriveItem and the nextcloud-agent FileVersion and TrashItem subclasses resolve to the same keyed file node
+- OWL: the microsoft DriveItem is a subclass of core:File; the nextcloud FileVersion and TrashItem are subclasses of core:File; the microsoft ownedByPerson property relates core:File to core:Person
+- SHACL: every drive item declares its ownership through the ownedByPerson edge to a keyed core:Person node; filenames, URLs and attachment bytes are not properties
+- UQL: SELECT ?d ?p WHERE { ?d a microsoft:DriveItem ; microsoft:ownedByPerson ?p }
+
+### CQ-3 Which Microsoft calendar events were organized or attended by the people whose work the atlassian-agent pack tracks?
+
+- Join keys: the keyed opaque person identifier of the core Person node; the microsoft event organizer and attendee edges and the atlassian issue reporter resolve to the same keyed person node
+- OWL: the microsoft organizedBy and hasAttendee properties relate core:Event to core:Person; the atlassian reportedBy property relates an Issue to core:Person; the shared core Event and Person nodes make the join reachable
+- SHACL: an event node declares only the structural organizer and attendee edges, each targeting a keyed core:Person node; event titles, times and attendee addresses are not properties
+- UQL: SELECT ?e ?p WHERE { ?e a core:Event ; microsoft:organizedBy ?p }
 
 ## Traceability
 
@@ -61,3 +88,4 @@ The fleet operator and the engine rely on this behaviour of ``: its pack adds te
 |---|---|---|---|---|
 | FR-001 | `CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R001` | plan.md Production caller chain | T-001 | tests/test_default_content_surfaces.py::test_default_content_surfaces |
 | FR-002 | `CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R003` | plan.md Production caller chain | T-003 | tests/test_ontology_extends_core.py::test_pack_declares_no_core_term |
+| FR-003 | `CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005` | plan.md Production caller chain | T-005 | tests/test_served_effects.py::test_every_served_tool_declares_its_effect |
