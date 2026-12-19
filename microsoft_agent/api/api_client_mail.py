@@ -1,10 +1,13 @@
 from typing import Any
 
+from scion_sdk.mcp.destructive import destructive_operation
+
 from microsoft_agent.api._graph_models import (
     chat_message_from_dict,
     graph_model_from_dict,
 )
 from microsoft_agent.api.api_client_base import MicrosoftGraphApiBase
+from microsoft_agent.tool_effects import http_verb
 
 
 class MicrosoftGraphApiMail(MicrosoftGraphApiBase):
@@ -153,6 +156,8 @@ class MicrosoftGraphApiMail(MicrosoftGraphApiBase):
             print(f"Operation failed: {type(e).__name__}")
             return {"error": "Operation failed"}
 
+    # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
+    @http_verb("POST")
     async def send_mail(
         self, data: dict[str, Any], params: dict | None = None
     ) -> dict[str, Any]:
@@ -175,6 +180,8 @@ class MicrosoftGraphApiMail(MicrosoftGraphApiBase):
             print(f"Operation failed: {type(e).__name__}")
             return {"error": "Operation failed"}
 
+    # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
+    @http_verb("POST")
     async def create_draft_email(
         self, data: dict[str, Any], params: dict | None = None
     ) -> dict[str, Any]:
@@ -200,6 +207,8 @@ class MicrosoftGraphApiMail(MicrosoftGraphApiBase):
             print(f"Operation failed: {type(e).__name__}")
             return {"error": "Operation failed"}
 
+    # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
+    @http_verb("DELETE")
     async def delete_mail_message(
         self, message_id: str, params: dict | None = None
     ) -> dict[str, Any]:
@@ -210,6 +219,8 @@ class MicrosoftGraphApiMail(MicrosoftGraphApiBase):
         except Exception:
             return {"error": "Operation failed"}
 
+    # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
+    @http_verb("POST")
     async def move_mail_message(
         self, message_id: str, data: dict[str, Any], params: dict | None = None
     ) -> dict[str, Any]:
@@ -240,6 +251,8 @@ class MicrosoftGraphApiMail(MicrosoftGraphApiBase):
             print(f"Operation failed: {type(e).__name__}")
             return {"error": "Operation failed"}
 
+    # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
+    @http_verb("PATCH")
     async def update_mail_message(
         self, message_id: str, data: dict[str, Any], params: dict | None = None
     ) -> dict[str, Any]:
@@ -266,6 +279,8 @@ class MicrosoftGraphApiMail(MicrosoftGraphApiBase):
         except Exception:
             return {"error": "Operation failed"}
 
+    # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
+    @http_verb("POST")
     async def add_mail_attachment(
         self, message_id: str, data: dict[str, Any], params: dict | None = None
     ) -> dict[str, Any]:
@@ -362,6 +377,8 @@ class MicrosoftGraphApiMail(MicrosoftGraphApiBase):
             print(f"Operation failed: {type(e).__name__}")
             return {"error": "Operation failed"}
 
+    # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
+    @http_verb("DELETE")
     async def delete_mail_attachment(
         self, message_id: str, attachment_id: str, params: dict | None = None
     ) -> dict[str, Any]:
@@ -490,6 +507,8 @@ class MicrosoftGraphApiMail(MicrosoftGraphApiBase):
             print(f"Operation failed: {type(e).__name__}")
             return {"error": "Operation failed"}
 
+    # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
+    @http_verb("POST")
     async def send_shared_mailbox_mail(
         self, user_id: str, data: dict[str, Any], params: dict | None = None
     ) -> dict[str, Any]:
@@ -565,6 +584,8 @@ class MicrosoftGraphApiMail(MicrosoftGraphApiBase):
             print(f"Operation failed: {type(e).__name__}")
             return {"error": "Operation failed"}
 
+    # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
+    @http_verb("POST")
     async def send_chat_message(
         self, chat_id: str, data: dict[str, Any], params: dict | None = None
     ) -> dict[str, Any]:
@@ -656,6 +677,8 @@ class MicrosoftGraphApiMail(MicrosoftGraphApiBase):
             print(f"Operation failed: {type(e).__name__}")
             return {"error": "Operation failed"}
 
+    # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
+    @http_verb("POST")
     async def send_channel_message(
         self,
         team_id: str,
@@ -721,6 +744,8 @@ class MicrosoftGraphApiMail(MicrosoftGraphApiBase):
             print(f"Operation failed: {type(e).__name__}")
             return {"error": "Operation failed"}
 
+    # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
+    @http_verb("POST")
     async def reply_to_chat_message(
         self,
         chat_id: str,
@@ -779,6 +804,8 @@ class MicrosoftGraphApiMail(MicrosoftGraphApiBase):
             print(f"Operation failed: {type(e).__name__}")
             return {"error": "Operation failed"}
 
+    # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
+    @destructive_operation
     async def get_service_update_message(
         self, message_id: str, params: dict | None = None
     ) -> dict[str, Any]:
@@ -883,6 +910,8 @@ class MicrosoftGraphApiMail(MicrosoftGraphApiBase):
             print(f"Operation failed: {type(e).__name__}")
             return {"error": "Operation failed"}
 
+    # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
+    @http_verb("POST")
     async def reply_to_channel_message(
         self,
         team_id: str,

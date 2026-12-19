@@ -12,6 +12,12 @@ from microsoft_agent.api._graph_models import (
     graph_model_from_dict,
 )
 from microsoft_agent.api.api_client_base import MicrosoftGraphApiBase
+from microsoft_agent.output_models import (
+    pick_device_configurations,
+    pick_learning_provider,
+    pick_learning_providers,
+)
+from microsoft_agent.tool_effects import http_verb
 
 
 class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
@@ -46,6 +52,8 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
             print(f"Operation failed: {type(e).__name__}")
             return {"error": "Operation failed"}
 
+    # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
+    @http_verb("POST")
     async def search_query(
         self, data: dict[str, Any], params: dict | None = None
     ) -> dict[str, Any]:
@@ -96,6 +104,8 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
             print(f"Operation failed: {type(e).__name__}")
             return {"error": "Operation failed"}
 
+    # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
+    @http_verb("PATCH")
     async def update_org_branding(
         self, org_id: str, data: dict[str, Any], params: dict | None = None
     ) -> dict[str, Any]:
@@ -165,6 +175,8 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
             print(f"Operation failed: {type(e).__name__}")
             return {"error": "Operation failed"}
 
+    # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
+    @http_verb("POST")
     async def create_subscription(
         self, data: dict[str, Any], params: dict | None = None
     ) -> dict[str, Any]:
@@ -188,6 +200,8 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
             print(f"Operation failed: {type(e).__name__}")
             return {"error": "Operation failed"}
 
+    # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
+    @http_verb("PATCH")
     async def update_subscription(
         self, subscription_id: str, data: dict[str, Any], params: dict | None = None
     ) -> dict[str, Any]:
@@ -213,6 +227,8 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
             print(f"Operation failed: {type(e).__name__}")
             return {"error": "Operation failed"}
 
+    # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
+    @http_verb("DELETE")
     async def delete_subscription(
         self, subscription_id: str, params: dict | None = None
     ) -> dict[str, Any]:
@@ -282,6 +298,8 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
             print(f"Operation failed: {type(e).__name__}")
             return {"error": "Operation failed"}
 
+    # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
+    @http_verb("POST")
     async def create_invitation(
         self, data: dict[str, Any], params: dict | None = None
     ) -> dict[str, Any]:
@@ -396,6 +414,8 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
             print(f"Operation failed: {type(e).__name__}")
             return {"error": "Operation failed"}
 
+    # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
+    @destructive_operation
     async def get_sign_in_log(
         self, sign_in_id: str, params: dict | None = None
     ) -> dict[str, Any]:
@@ -484,6 +504,8 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
             print(f"Operation failed: {type(e).__name__}")
             return {"error": "Operation failed"}
 
+    # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
+    @http_verb("POST")
     @destructive_operation
     async def create_application(
         self, data: dict[str, Any], params: dict | None = None
@@ -508,6 +530,8 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
             print(f"Operation failed: {type(e).__name__}")
             return {"error": "Operation failed"}
 
+    # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
+    @http_verb("PATCH")
     async def update_application(
         self, app_id: str, data: dict[str, Any], params: dict | None = None
     ) -> dict[str, Any]:
@@ -533,6 +557,8 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
             print(f"Operation failed: {type(e).__name__}")
             return {"error": "Operation failed"}
 
+    # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
+    @http_verb("DELETE")
     async def delete_application(
         self, app_id: str, params: dict | None = None
     ) -> dict[str, Any]:
@@ -556,6 +582,8 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
             print(f"Operation failed: {type(e).__name__}")
             return {"error": "Operation failed"}
 
+    # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
+    @http_verb("POST")
     @destructive_operation
     async def add_application_password(
         self, app_id: str, data: dict[str, Any], params: dict | None = None
@@ -586,6 +614,8 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
             print(f"Operation failed: {type(e).__name__}")
             return {"error": "Operation failed"}
 
+    # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
+    @http_verb("POST")
     async def remove_application_password(
         self, app_id: str, data: dict[str, Any], params: dict | None = None
     ) -> dict[str, Any]:
@@ -661,6 +691,8 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
             print(f"Operation failed: {type(e).__name__}")
             return {"error": "Operation failed"}
 
+    # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
+    @http_verb("POST")
     @destructive_operation
     async def create_service_principal(
         self, data: dict[str, Any], params: dict | None = None
@@ -687,6 +719,8 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
             print(f"Operation failed: {type(e).__name__}")
             return {"error": "Operation failed"}
 
+    # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
+    @http_verb("PATCH")
     async def update_service_principal(
         self, sp_id: str, data: dict[str, Any], params: dict | None = None
     ) -> dict[str, Any]:
@@ -714,6 +748,8 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
             print(f"Operation failed: {type(e).__name__}")
             return {"error": "Operation failed"}
 
+    # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
+    @http_verb("DELETE")
     async def delete_service_principal(
         self, sp_id: str, params: dict | None = None
     ) -> dict[str, Any]:
@@ -852,6 +888,8 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
             print(f"Operation failed: {type(e).__name__}")
             return {"error": "Operation failed"}
 
+    # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
+    @http_verb("POST")
     async def restore_deleted_item(
         self, object_id: str, params: dict | None = None
     ) -> dict[str, Any]:
@@ -961,6 +999,8 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
             print(f"Operation failed: {type(e).__name__}")
             return {"error": "Operation failed"}
 
+    # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
+    @http_verb("DELETE")
     async def delete_device(
         self, device_id: str, params: dict | None = None
     ) -> dict[str, Any]:
@@ -1051,9 +1091,11 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
             print(f"Operation failed: {type(e).__name__}")
             return {"error": "Operation failed"}
 
+    # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
+    # Closed model: an allowlist pick, never a raw upstream body.
     async def list_device_configurations(
         self, params: dict | None = None
-    ) -> dict[str, Any]:
+    ) -> list[dict[str, Any]]:
         """List device configurations."""
         from kiota_abstractions.native_response_handler import NativeResponseHandler
         from kiota_http.middleware.options import ResponseHandlerOption
@@ -1069,11 +1111,13 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
                 )
             )
             native_response.raise_for_status()
-            return native_response.json()
+            return pick_device_configurations(native_response.json())
         except Exception as e:
             print(f"Operation failed: {type(e).__name__}")
             return {"error": "Operation failed"}
 
+    # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
+    @http_verb("POST")
     @destructive_operation
     async def wipe_managed_device(
         self, device_id: str, params: dict | None = None
@@ -1100,6 +1144,8 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
             print(f"Operation failed: {type(e).__name__}")
             return {"error": "Operation failed"}
 
+    # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
+    @http_verb("POST")
     @destructive_operation
     async def retire_managed_device(
         self, device_id: str, params: dict | None = None
@@ -1285,6 +1331,8 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
             print(f"Operation failed: {type(e).__name__}")
             return {"error": "Operation failed"}
 
+    # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
+    @http_verb("POST")
     async def create_agreement(
         self, data: dict[str, Any], params: dict | None = None
     ) -> dict[str, Any]:
@@ -1327,6 +1375,8 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
             print(f"Operation failed: {type(e).__name__}")
             return {"error": "Operation failed"}
 
+    # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
+    @http_verb("DELETE")
     async def delete_agreement(
         self, agreement_id: str, params: dict | None = None
     ) -> dict[str, Any]:
@@ -1415,6 +1465,8 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
             print(f"Operation failed: {type(e).__name__}")
             return {"error": "Operation failed"}
 
+    # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
+    @http_verb("PATCH")
     async def update_place(
         self, place_id: str, data: dict[str, Any], params: dict | None = None
     ) -> dict[str, Any]:
@@ -1505,6 +1557,8 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
             print(f"Operation failed: {type(e).__name__}")
             return {"error": "Operation failed"}
 
+    # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
+    @http_verb("POST")
     async def create_print_job(
         self, printer_id: str, data: dict[str, Any], params: dict | None = None
     ) -> dict[str, Any]:
@@ -1552,6 +1606,8 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
             print(f"Operation failed: {type(e).__name__}")
             return {"error": "Operation failed"}
 
+    # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
+    @destructive_operation
     async def get_subject_rights_request(
         self, request_id: str, params: dict | None = None
     ) -> dict[str, Any]:
@@ -1575,6 +1631,8 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
             print(f"Operation failed: {type(e).__name__}")
             return {"error": "Operation failed"}
 
+    # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
+    @http_verb("POST")
     async def create_subject_rights_request(
         self, data: dict[str, Any], params: dict | None = None
     ) -> dict[str, Any]:
@@ -1676,6 +1734,8 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
             print(f"Operation failed: {type(e).__name__}")
             return {"error": "Operation failed"}
 
+    # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
+    @http_verb("POST")
     async def create_booking_appointment(
         self, business_id: str, data: dict[str, Any], params: dict | None = None
     ) -> dict[str, Any]:
@@ -1705,9 +1765,11 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
             print(f"Operation failed: {type(e).__name__}")
             return {"error": "Operation failed"}
 
+    # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
+    # Closed model: an allowlist pick, never a raw upstream body.
     async def list_learning_providers(
         self, params: dict | None = None
-    ) -> dict[str, Any]:
+    ) -> list[dict[str, Any]]:
         """List learning providers."""
         from kiota_abstractions.native_response_handler import NativeResponseHandler
         from kiota_http.middleware.options import ResponseHandlerOption
@@ -1723,14 +1785,16 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
                 )
             )
             native_response.raise_for_status()
-            return native_response.json()
+            return pick_learning_providers(native_response.json())
         except Exception as e:
             print(f"Operation failed: {type(e).__name__}")
             return {"error": "Operation failed"}
 
+    # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
+    # Closed model: an allowlist pick, never a raw upstream body.
     async def get_learning_provider(
         self, provider_id: str, params: dict | None = None
-    ) -> dict[str, Any]:
+    ) -> list[dict[str, Any]]:
         """Get a specific learning provider."""
         from kiota_abstractions.native_response_handler import NativeResponseHandler
         from kiota_http.middleware.options import ResponseHandlerOption
@@ -1746,7 +1810,7 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
                 provider_id
             ).get(request_configuration=request_config)
             native_response.raise_for_status()
-            return native_response.json()
+            return pick_learning_provider(native_response.json())
         except Exception as e:
             print(f"Operation failed: {type(e).__name__}")
             return {"error": "Operation failed"}
@@ -1822,6 +1886,8 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
             print(f"Operation failed: {type(e).__name__}")
             return {"error": "Operation failed"}
 
+    # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
+    @http_verb("POST")
     async def create_external_connection(
         self, data: dict[str, Any], params: dict | None = None
     ) -> dict[str, Any]:
@@ -1849,6 +1915,8 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
             print(f"Operation failed: {type(e).__name__}")
             return {"error": "Operation failed"}
 
+    # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
+    @http_verb("DELETE")
     async def delete_external_connection(
         self, connection_id: str, params: dict | None = None
     ) -> dict[str, Any]:
@@ -1964,6 +2032,8 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
             print(f"Operation failed: {type(e).__name__}")
             return {"error": "Operation failed"}
 
+    # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
+    @http_verb("POST")
     async def create_print_document_upload_session(
         self,
         printer_id: str,
@@ -2009,6 +2079,8 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
             print(f"Operation failed: {type(e).__name__}")
             return {"error": "Operation failed"}
 
+    # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
+    @http_verb("POST")
     async def start_print_job(
         self, printer_id: str, print_job_id: str
     ) -> dict[str, Any]:
@@ -2033,6 +2105,10 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
             print(f"Operation failed: {type(e).__name__}")
             return {"error": "Operation failed"}
 
+    # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
+    # An orchestrator: it sends the create_print_job and start_print_job POSTs
+    # itself, so it declares the write verb it sends.
+    @http_verb("POST")
     async def submit_print_document(
         self,
         printer_id: str,

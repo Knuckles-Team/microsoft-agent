@@ -36,6 +36,12 @@ from microsoft_agent.intune_service import (
     ConfirmationEvidence as IntuneConfirmationEvidence,
 )
 from microsoft_agent.intune_service import IntuneService
+from microsoft_agent.output_models import (
+    IntuneConfiguration,
+    PowerPlatformConfiguration,
+    WindowsCompanionConfiguration,
+    WindowsCompanionDevice,
+)
 from microsoft_agent.power_platform import (
     DesktopFlowPriority,
     DesktopFlowRunMode,
@@ -276,7 +282,7 @@ def register_document_tools(mcp: FastMCP) -> None:
             "tables, metadata, or a template confined to the configured root."
         ),
         tags={"documents", "word"},
-        annotations={"readOnlyHint": False, "destructiveHint": False},
+        annotations={"readOnlyHint": True, "destructiveHint": False},
     )
     async def create_word_document(request: WordDocumentRequest) -> dict[str, Any]:
         """Generate a Word document and return bytes, base64, or a confined file."""
@@ -291,7 +297,7 @@ def register_document_tools(mcp: FastMCP) -> None:
             "slides, metadata, or a template confined to the configured root."
         ),
         tags={"documents", "powerpoint"},
-        annotations={"readOnlyHint": False, "destructiveHint": False},
+        annotations={"readOnlyHint": True, "destructiveHint": False},
     )
     async def create_powerpoint_presentation(
         request: PowerPointPresentationRequest,
@@ -308,7 +314,7 @@ def register_document_tools(mcp: FastMCP) -> None:
             "OneDrive or SharePoint document-library drive path."
         ),
         tags={"documents", "word", "files", "sharepoint"},
-        annotations={"readOnlyHint": False, "destructiveHint": False},
+        annotations={"readOnlyHint": False, "destructiveHint": True},
     )
     async def create_and_upload_word_document(
         request: WordDocumentRequest,
@@ -317,9 +323,19 @@ def register_document_tools(mcp: FastMCP) -> None:
             ..., description="Relative destination path including .docx filename"
         ),
         conflict_behavior: UploadConflictBehavior = UploadConflictBehavior.FAIL,
+        confirm: bool = False,
+        ctx: Context | None = None,
     ) -> dict[str, Any]:
         """Generate Word content without writing locally, then upload it."""
 
+        refused = await guard_destructive(
+            ctx,
+            "generate_and_upload_word_document",
+            {"drive_id": drive_id, "destination_path": destination_path},
+            confirm=confirm is True,
+        )
+        if refused is not None:
+            return refused
         memory_request = request.model_copy(
             update={"artifact": ArtifactOptions(delivery=ArtifactDelivery.BYTES)}
         )
@@ -344,7 +360,7 @@ def register_document_tools(mcp: FastMCP) -> None:
             "to a OneDrive or SharePoint document-library drive path."
         ),
         tags={"documents", "powerpoint", "files", "sharepoint"},
-        annotations={"readOnlyHint": False, "destructiveHint": False},
+        annotations={"readOnlyHint": False, "destructiveHint": True},
     )
     async def create_and_upload_powerpoint_presentation(
         request: PowerPointPresentationRequest,
@@ -353,9 +369,19 @@ def register_document_tools(mcp: FastMCP) -> None:
             ..., description="Relative destination path including .pptx filename"
         ),
         conflict_behavior: UploadConflictBehavior = UploadConflictBehavior.FAIL,
+        confirm: bool = False,
+        ctx: Context | None = None,
     ) -> dict[str, Any]:
         """Generate PowerPoint content without writing locally, then upload it."""
 
+        refused = await guard_destructive(
+            ctx,
+            "generate_and_upload_powerpoint_presentation",
+            {"drive_id": drive_id, "destination_path": destination_path},
+            confirm=confirm is True,
+        )
+        if refused is not None:
+            return refused
         memory_request = request.model_copy(
             update={"artifact": ArtifactOptions(delivery=ArtifactDelivery.BYTES)}
         )
@@ -385,29 +411,29 @@ def register_power_platform_tools(mcp: FastMCP) -> None:
         tags={"power_platform", "power_automate"},
         annotations={"readOnlyHint": True},
     )
-    async def power_platform_configuration() -> dict[str, Any]:
+    async def power_platform_configuration() -> PowerPlatformConfiguration:
         """Inspect Power Platform readiness without revealing trigger URLs."""
 
         settings = get_integration_settings().power_platform
-        return {
-            "configured": settings is not None,
-            "environment_host": (
+        return PowerPlatformConfiguration(
+            configured=settings is not None,
+            environment_host=(
                 settings.dataverse_environment_url.host if settings else None
             ),
-            "lifecycle_changes_enabled": bool(
+            lifecycle_changes_enabled=bool(
                 settings and settings.allow_lifecycle_changes
             ),
-            "desktop_flow_runs_enabled": bool(
+            desktop_flow_runs_enabled=bool(
                 settings and settings.allow_desktop_flow_runs
             ),
-            "desktop_flow_cancellations_enabled": bool(
+            desktop_flow_cancellations_enabled=bool(
                 settings and settings.allow_desktop_flow_cancellations
             ),
-            "named_flows": sorted(settings.named_flows) if settings else [],
-            "named_desktop_flows": (
+            named_flows=sorted(settings.named_flows) if settings else [],
+            named_desktop_flows=(
                 sorted(settings.named_desktop_flows) if settings else []
             ),
-        }
+        )
 
     @mcp.tool(
         name="login_power_platform",
@@ -416,11 +442,21 @@ def register_power_platform_tools(mcp: FastMCP) -> None:
             "and named-flow resource audiences. May open the broker/browser."
         ),
         tags={"auth", "power_platform", "power_automate"},
-        annotations={"readOnlyHint": False, "destructiveHint": False},
+        annotations={"readOnlyHint": False, "destructiveHint": True},
     )
-    async def login_power_platform() -> dict[str, Any]:
+    async def login_power_platform(
+        confirm: bool = False,
+        ctx: Context | None = None,
+    ) -> dict[str, Any]:
         """Consent only to administrator-configured non-Graph resource audiences."""
 
+        refused = await guard_destructive(
+            ctx,
+            "login_power_platform",
+            confirm=confirm is True,
+        )
+        if refused is not None:
+            return refused
         audiences = _power_platform_audiences()
         provider = MicrosoftAudienceTokenProvider(audiences, allow_interactive=True)
         for audience in sorted(audiences):
@@ -461,15 +497,25 @@ def register_power_platform_tools(mcp: FastMCP) -> None:
         name="activate_power_automate_flow",
         description="Activate a solution-aware cloud flow through Dataverse.",
         tags={"power_platform", "power_automate"},
-        annotations={"readOnlyHint": False, "destructiveHint": False},
+        annotations={"readOnlyHint": False, "destructiveHint": True},
     )
     async def activate_power_automate_flow(
         workflow_id: UUID,
         idempotency_key: str | None = None,
         etag: str = "*",
+        confirm: bool = False,
+        ctx: Context | None = None,
     ) -> dict[str, Any]:
         """Activate a flow when lifecycle changes are explicitly enabled."""
 
+        refused = await guard_destructive(
+            ctx,
+            "activate_power_automate_flow",
+            {"workflow_id": str(workflow_id)},
+            confirm=confirm is True,
+        )
+        if refused is not None:
+            return refused
         result = await _power_platform_client().set_solution_flow_state(
             workflow_id,
             FlowState.ACTIVATED,
@@ -516,16 +562,26 @@ def register_power_platform_tools(mcp: FastMCP) -> None:
             "trigger. The caller cannot supply a trigger URL."
         ),
         tags={"power_platform", "power_automate"},
-        annotations={"readOnlyHint": False, "destructiveHint": False},
+        annotations={"readOnlyHint": False, "destructiveHint": True},
     )
     async def run_power_automate_flow(
         flow_name: str,
         payload: dict[str, Any] | None = None,
         idempotency_key: str | None = None,
         timeout_seconds: float | None = Field(default=None, gt=0, le=300),
+        confirm: bool = False,
+        ctx: Context | None = None,
     ) -> dict[str, Any]:
         """Run a configured flow by name with bounded timeout and idempotency."""
 
+        refused = await guard_destructive(
+            ctx,
+            "run_power_automate_flow",
+            {"flow_name": flow_name},
+            confirm=confirm is True,
+        )
+        if refused is not None:
+            return refused
         result = await _power_platform_client().trigger_solution_flow(
             flow_name,
             payload,
@@ -581,7 +637,7 @@ def register_power_platform_tools(mcp: FastMCP) -> None:
             "Dataverse connection or connection reference."
         ),
         tags={"power_platform", "power_automate", "desktop_flows"},
-        annotations={"readOnlyHint": False, "destructiveHint": False},
+        annotations={"readOnlyHint": False, "destructiveHint": True},
     )
     async def run_power_automate_desktop_flow(
         flow_name: str,
@@ -589,9 +645,19 @@ def register_power_platform_tools(mcp: FastMCP) -> None:
         run_mode: DesktopFlowRunMode = DesktopFlowRunMode.ATTENDED,
         priority: DesktopFlowPriority = DesktopFlowPriority.NORMAL,
         timeout_seconds: int | None = Field(default=None, ge=1, le=86_400),
+        confirm: bool = False,
+        ctx: Context | None = None,
     ) -> dict[str, Any]:
         """Queue a configured desktop flow and return its Dataverse session ID."""
 
+        refused = await guard_destructive(
+            ctx,
+            "run_power_automate_desktop_flow",
+            {"flow_name": flow_name},
+            confirm=confirm is True,
+        )
+        if refused is not None:
+            return refused
         result = await _power_platform_client().run_desktop_flow(
             flow_name,
             inputs,
@@ -605,13 +671,23 @@ def register_power_platform_tools(mcp: FastMCP) -> None:
         name="get_power_automate_desktop_flow_run",
         description="Get status and timestamps for a Power Automate desktop-flow run.",
         tags={"power_platform", "power_automate", "desktop_flows"},
-        annotations={"readOnlyHint": True},
+        annotations={"readOnlyHint": False, "destructiveHint": True},
     )
     async def get_power_automate_desktop_flow_run(
         flow_session_id: UUID,
+        confirm: bool = False,
+        ctx: Context | None = None,
     ) -> dict[str, Any]:
         """Read documented Dataverse status fields for a desktop-flow session."""
 
+        refused = await guard_destructive(
+            ctx,
+            "get_power_automate_desktop_flow_run",
+            {"flow_session_id": str(flow_session_id)},
+            confirm=confirm is True,
+        )
+        if refused is not None:
+            return refused
         result = await _power_platform_client().get_desktop_flow_run_status(
             flow_session_id
         )
@@ -667,24 +743,24 @@ def register_windows_companion_tools(mcp: FastMCP) -> None:
         tags={"windows", "devices"},
         annotations={"readOnlyHint": True},
     )
-    async def windows_companion_configuration() -> dict[str, Any]:
+    async def windows_companion_configuration() -> WindowsCompanionConfiguration:
         """Inspect configured device aliases without exposing identity material."""
 
         settings = get_integration_settings().windows_companion
-        return {
-            "configured": settings is not None,
-            "connection_mode": settings.connection_mode if settings else None,
-            "devices": {
-                alias: {
-                    "display_name": device.display_name,
-                    "enabled": device.enabled,
-                    "allowed_actions": sorted(
+        return WindowsCompanionConfiguration(
+            configured=settings is not None,
+            connection_mode=settings.connection_mode if settings else None,
+            devices={
+                alias: WindowsCompanionDevice(
+                    display_name=device.display_name,
+                    enabled=device.enabled,
+                    allowed_actions=sorted(
                         action.value for action in device.allowed_actions
                     ),
-                }
+                )
                 for alias, device in (settings.devices.items() if settings else [])
             },
-        }
+        )
 
     @mcp.tool(
         name="login_windows_companion",
@@ -693,11 +769,21 @@ def register_windows_companion_tools(mcp: FastMCP) -> None:
             "companion control-plane audience. May open the broker/browser."
         ),
         tags={"auth", "windows", "devices"},
-        annotations={"readOnlyHint": False, "destructiveHint": False},
+        annotations={"readOnlyHint": False, "destructiveHint": True},
     )
-    async def login_windows_companion() -> dict[str, Any]:
+    async def login_windows_companion(
+        confirm: bool = False,
+        ctx: Context | None = None,
+    ) -> dict[str, Any]:
         """Authenticate only to the configured companion resource audience."""
 
+        refused = await guard_destructive(
+            ctx,
+            "login_windows_companion",
+            confirm=confirm is True,
+        )
+        if refused is not None:
+            return refused
         settings = get_integration_settings().windows_companion
         if settings is None:
             raise ValueError("Windows companion is not configured.")
@@ -723,7 +809,8 @@ def register_windows_companion_tools(mcp: FastMCP) -> None:
         name="submit_windows_action",
         description=(
             "Submit one typed allowlisted laptop action through the authenticated "
-            "outbound relay. Arbitrary shell, process, and URL execution are absent."
+            "outbound relay. Arbitrary shell, process, and URL execution are "
+            "absent. Method: POST."
         ),
         tags={"windows", "devices"},
         annotations={"readOnlyHint": False, "destructiveHint": True},
@@ -793,28 +880,23 @@ def register_intune_tools(mcp: FastMCP) -> None:
         tags={"intune", "devices"},
         annotations={"readOnlyHint": True},
     )
-    async def intune_configuration() -> dict[str, Any]:
+    async def intune_configuration() -> IntuneConfiguration:
         """Inspect configured allowlists and action support without credentials."""
 
         settings = get_integration_settings().intune
-        return {
-            "configured": settings is not None,
-            "allowed_device_count": (
-                len(settings.allowed_device_ids) if settings else 0
-            ),
-            "allowed_actions": (
+        return IntuneConfiguration(
+            configured=settings is not None,
+            allowed_device_count=(len(settings.allowed_device_ids) if settings else 0),
+            allowed_actions=(
                 sorted(action.value for action in settings.allowed_actions)
                 if settings
                 else []
             ),
-            "tenant_detected_apps_enabled": bool(
+            tenant_detected_apps_enabled=bool(
                 settings and settings.allow_tenant_detected_apps
             ),
-            "capabilities": [
-                capability.model_dump(mode="json")
-                for capability in IntuneService.capabilities()
-            ],
-        }
+            capabilities=list(IntuneService.capabilities()),
+        )
 
     @mcp.tool(
         name="list_intune_managed_devices",
@@ -862,13 +944,24 @@ def register_intune_tools(mcp: FastMCP) -> None:
             "confirmation evidence bound to the action and device is required."
         ),
         tags={"intune", "devices"},
-        annotations={"readOnlyHint": False, "destructiveHint": False},
+        annotations={"readOnlyHint": False, "destructiveHint": True},
     )
     async def sync_intune_device(
-        device_id: UUID, confirmation: IntuneConfirmationEvidence
+        device_id: UUID,
+        confirmation: IntuneConfirmationEvidence,
+        confirm: bool = False,
+        ctx: Context | None = None,
     ) -> dict[str, Any]:
         """Submit a confirmed syncDevice action through Graph v1.0."""
 
+        refused = await guard_destructive(
+            ctx,
+            "sync_intune_device",
+            {"device_id": str(device_id)},
+            confirm=confirm is True,
+        )
+        if refused is not None:
+            return refused
         result = await _intune_service().sync_device(
             device_id, confirmation=confirmation
         )
@@ -878,7 +971,7 @@ def register_intune_tools(mcp: FastMCP) -> None:
         name="reboot_intune_device",
         description=(
             "Immediately reboot an allowlisted Intune device after "
-            "time-bound confirmation."
+            "time-bound confirmation. Method: POST."
         ),
         tags={"intune", "devices"},
         annotations={"readOnlyHint": False, "destructiveHint": True},
@@ -911,7 +1004,7 @@ def register_intune_tools(mcp: FastMCP) -> None:
             "confirmation bound to that device and action."
         ),
         tags={"intune", "devices"},
-        annotations={"readOnlyHint": False, "destructiveHint": False},
+        annotations={"readOnlyHint": True, "destructiveHint": False},
     )
     async def remote_lock_intune_device(
         device_id: UUID, confirmation: IntuneConfirmationEvidence
@@ -927,7 +1020,7 @@ def register_intune_tools(mcp: FastMCP) -> None:
         name="shut_down_intune_device",
         description=(
             "Immediately shut down an allowlisted Intune device after "
-            "time-bound confirmation."
+            "time-bound confirmation. Method: POST."
         ),
         tags={"intune", "devices"},
         annotations={"readOnlyHint": False, "destructiveHint": True},
@@ -958,7 +1051,7 @@ def register_intune_tools(mcp: FastMCP) -> None:
             "Intune device with time-bound confirmation."
         ),
         tags={"intune", "devices", "security"},
-        annotations={"readOnlyHint": False, "destructiveHint": False},
+        annotations={"readOnlyHint": True, "destructiveHint": False},
     )
     async def scan_intune_device_with_defender(
         device_id: UUID,

@@ -8,6 +8,7 @@ from microsoft_agent.api._graph_models import (
     validated_sharepoint_delta_url,
 )
 from microsoft_agent.api.api_client_base import MicrosoftGraphApiBase
+from microsoft_agent.tool_effects import http_verb
 
 
 class MicrosoftGraphApiDrive(MicrosoftGraphApiBase):
@@ -99,6 +100,8 @@ class MicrosoftGraphApiDrive(MicrosoftGraphApiBase):
             print(f"Operation failed: {type(e).__name__}")
             return {"error": "Operation failed"}
 
+    # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
+    @http_verb("GET")
     async def download_onedrive_file_content(
         self, drive_id: str, driveItem_id: str, params: dict | None = None
     ) -> Any:
@@ -119,6 +122,8 @@ class MicrosoftGraphApiDrive(MicrosoftGraphApiBase):
             print(f"Operation failed: {type(e).__name__}")
             return {"error": "Operation failed"}
 
+    # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
+    @http_verb("DELETE")
     async def delete_onedrive_file(
         self, drive_id: str, driveItem_id: str, params: dict | None = None
     ) -> dict[str, Any]:
@@ -134,6 +139,8 @@ class MicrosoftGraphApiDrive(MicrosoftGraphApiBase):
             print(f"Operation failed: {type(e).__name__}")
             return {"error": "Operation failed"}
 
+    # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
+    @http_verb("PUT")
     async def upload_file_content(
         self,
         drive_id: str,
@@ -583,6 +590,8 @@ class MicrosoftGraphApiDrive(MicrosoftGraphApiBase):
             print(f"Operation failed: {type(e).__name__}")
             return {"error": "Operation failed"}
 
+    # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
+    @http_verb("PATCH")
     @destructive_operation
     async def update_admin_sharepoint(
         self, data: dict[str, Any], params: dict | None = None
@@ -743,6 +752,8 @@ class MicrosoftGraphApiDrive(MicrosoftGraphApiBase):
             print(f"Operation failed: {type(e).__name__}")
             return {"error": "Operation failed"}
 
+    # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
+    @http_verb("POST")
     async def create_file_storage_container(
         self, data: dict[str, Any], params: dict | None = None
     ) -> dict[str, Any]:

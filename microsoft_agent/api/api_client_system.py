@@ -1,9 +1,13 @@
 from typing import Any
 
+from scion_sdk.mcp.destructive import destructive_operation
+
 from microsoft_agent.api.api_client_base import MicrosoftGraphApiBase
 
 
 class MicrosoftGraphApiSystem(MicrosoftGraphApiBase):
+    # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
+    @destructive_operation
     def login(self, force: bool = False) -> str:
         """Authenticate with Microsoft."""
         if not force:
@@ -13,11 +17,15 @@ class MicrosoftGraphApiSystem(MicrosoftGraphApiBase):
 
         return self.auth_manager.login()
 
+    # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
+    @destructive_operation
     def logout(self) -> str:
         """Logout."""
         self.auth_manager.logout()
         return "Logged out."
 
+    # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
+    @destructive_operation
     def verify_login(self) -> str:
         """Verify login status."""
         token = self.auth_manager.get_token()

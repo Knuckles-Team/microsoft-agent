@@ -963,11 +963,24 @@ def register_office_bridge(
             "PowerPoint task pane. Give the secret only to the intended user."
         ),
         tags={"documents", "office", "pairing"},
-        annotations={"readOnlyHint": False, "destructiveHint": False},
+        annotations={"readOnlyHint": False, "destructiveHint": True},
     )
-    async def create_pairing(expected_host: OfficeHost, label: str) -> dict[str, Any]:
+    async def create_pairing(
+        expected_host: OfficeHost,
+        label: str,
+        confirm: bool = False,
+        ctx: Context | None = None,
+    ) -> dict[str, Any]:
         """Create an expiring pairing grant bound to one Office host and label."""
 
+        refused = await guard_destructive(
+            ctx,
+            "create_office_pairing",
+            {"expected_host": str(expected_host), "label": label},
+            confirm=confirm is True,
+        )
+        if refused is not None:
+            return refused
         grant = await bridge.create_pairing(expected_host, label)
         return grant.model_dump(mode="json")
 
@@ -1014,16 +1027,26 @@ def register_office_bridge(
         name="write_word_selection_in_office",
         description="Write bounded text at the selection in a paired, open Word task pane.",
         tags={"documents", "word", "office"},
-        annotations={"readOnlyHint": False, "destructiveHint": False},
+        annotations={"readOnlyHint": False, "destructiveHint": True},
     )
     async def write_word_selection(
         session_id: UUID,
         content: str = Field(max_length=100_000),
         mode: WordInsertMode = WordInsertMode.REPLACE,
         wait_timeout_seconds: float = Field(default=20, ge=0, le=55),
+        confirm: bool = False,
+        ctx: Context | None = None,
     ) -> dict[str, Any]:
         """Enqueue a typed Word selection write and optionally await its result."""
 
+        refused = await guard_destructive(
+            ctx,
+            "write_word_selection_in_office",
+            {"session_id": str(session_id), "mode": str(mode)},
+            confirm=confirm is True,
+        )
+        if refused is not None:
+            return refused
         return await _dispatch_and_wait(
             bridge,
             session_id,
@@ -1035,7 +1058,7 @@ def register_office_bridge(
         name="replace_word_placeholders_in_office",
         description="Replace a literal placeholder throughout a paired, open Word document.",
         tags={"documents", "word", "office"},
-        annotations={"readOnlyHint": False, "destructiveHint": False},
+        annotations={"readOnlyHint": True, "destructiveHint": False},
     )
     async def replace_word_placeholders(
         session_id: UUID,
@@ -1074,14 +1097,24 @@ def register_office_bridge(
         name="add_powerpoint_slide_in_office",
         description="Append a slide in a paired, open PowerPoint task pane.",
         tags={"documents", "powerpoint", "office"},
-        annotations={"readOnlyHint": False, "destructiveHint": False},
+        annotations={"readOnlyHint": False, "destructiveHint": True},
     )
     async def add_powerpoint_slide(
         session_id: UUID,
         wait_timeout_seconds: float = Field(default=20, ge=0, le=55),
+        confirm: bool = False,
+        ctx: Context | None = None,
     ) -> dict[str, Any]:
         """Enqueue a typed PowerPoint append-slide request."""
 
+        refused = await guard_destructive(
+            ctx,
+            "add_powerpoint_slide_in_office",
+            {"session_id": str(session_id)},
+            confirm=confirm is True,
+        )
+        if refused is not None:
+            return refused
         return await _dispatch_and_wait(
             bridge, session_id, PowerPointAddSlideCommand(), wait_timeout_seconds
         )
@@ -1120,7 +1153,7 @@ def register_office_bridge(
         name="insert_powerpoint_text_box_in_office",
         description="Insert a positioned text box in a paired, open PowerPoint task pane.",
         tags={"documents", "powerpoint", "office"},
-        annotations={"readOnlyHint": False, "destructiveHint": False},
+        annotations={"readOnlyHint": True, "destructiveHint": False},
     )
     async def insert_powerpoint_text_box(
         session_id: UUID,
