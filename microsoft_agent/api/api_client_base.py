@@ -11,6 +11,7 @@ from scion_sdk.exceptions import AuthError
 from scion_sdk.http.client import build_http_client
 from scion_sdk.http.options import HttpClientOptions
 from scion_sdk.http.retry import RetryPolicy
+from scion_sdk.mcp.destructive import destructive_operation
 from scion_sdk.tls.profile import ResolvedTLSProfile
 from scion_sdk.tls.resolve import resolve_tls_profile
 
@@ -19,6 +20,8 @@ from microsoft_agent.credential_adapter import AuthManagerCredential
 
 
 class MicrosoftGraphApiBase(ABC):
+    # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
+    @destructive_operation
     @abstractmethod
     def verify_login(self) -> str:
         """Return the authenticated status for the composed client."""

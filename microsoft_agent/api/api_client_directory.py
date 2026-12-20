@@ -7,6 +7,7 @@ from microsoft_agent.api._graph_models import (
     graph_model_from_dict,
 )
 from microsoft_agent.api.api_client_base import MicrosoftGraphApiBase
+from microsoft_agent.tool_effects import http_verb
 
 
 class MicrosoftGraphApiDirectory(MicrosoftGraphApiBase):
@@ -278,6 +279,8 @@ class MicrosoftGraphApiDirectory(MicrosoftGraphApiBase):
             print(f"Operation failed: {type(e).__name__}")
             return {"error": "Operation failed"}
 
+    # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
+    @http_verb("POST")
     async def create_group(
         self, data: dict[str, Any], params: dict | None = None
     ) -> dict[str, Any]:
@@ -303,6 +306,8 @@ class MicrosoftGraphApiDirectory(MicrosoftGraphApiBase):
             print(f"Operation failed: {type(e).__name__}")
             return {"error": "Operation failed"}
 
+    # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
+    @http_verb("PATCH")
     async def update_group(
         self, group_id: str, data: dict[str, Any], params: dict | None = None
     ) -> dict[str, Any]:
@@ -328,6 +333,8 @@ class MicrosoftGraphApiDirectory(MicrosoftGraphApiBase):
             print(f"Operation failed: {type(e).__name__}")
             return {"error": "Operation failed"}
 
+    # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
+    @http_verb("DELETE")
     async def delete_group(
         self, group_id: str, params: dict | None = None
     ) -> dict[str, Any]:
@@ -374,6 +381,8 @@ class MicrosoftGraphApiDirectory(MicrosoftGraphApiBase):
             print(f"Operation failed: {type(e).__name__}")
             return {"error": "Operation failed"}
 
+    # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
+    @http_verb("POST")
     async def add_group_member(
         self, group_id: str, data: dict[str, Any], params: dict | None = None
     ) -> dict[str, Any]:
@@ -406,6 +415,8 @@ class MicrosoftGraphApiDirectory(MicrosoftGraphApiBase):
             print(f"Operation failed: {type(e).__name__}")
             return {"error": "Operation failed"}
 
+    # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
+    @http_verb("DELETE")
     async def remove_group_member(
         self, group_id: str, member_id: str, params: dict | None = None
     ) -> dict[str, Any]:
@@ -640,6 +651,8 @@ class MicrosoftGraphApiDirectory(MicrosoftGraphApiBase):
             print(f"Operation failed: {type(e).__name__}")
             return {"error": "Operation failed"}
 
+    # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
+    @http_verb("POST")
     @destructive_operation
     async def dismiss_risky_user(
         self, user_id: str, params: dict | None = None

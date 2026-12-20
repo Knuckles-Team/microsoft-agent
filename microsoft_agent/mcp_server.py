@@ -48,6 +48,7 @@ from microsoft_agent.integration_tools import (
 )
 from microsoft_agent.office_bridge import register_office_bridge
 from microsoft_agent.settings import get_settings
+from microsoft_agent.tool_effects import align_served_effects
 from microsoft_agent.tool_policy import MicrosoftToolPolicy, ToolPolicyMiddleware
 
 logger = get_logger(name="microsoft-agent")
@@ -116,7 +117,10 @@ def register_kg_tools(mcp: FastMCP):
         response = await invoke_client_method(lister, params=params)
         return kg_ingest._records(response)
 
-    @mcp.tool(tags={"kg", "read"})
+    @mcp.tool(
+        tags={"kg", "read"},
+        annotations={"readOnlyHint": True},
+    )
     async def list_microsoft_ingestion_projection(
         kind: str = Field(
             default="messages",
@@ -174,6 +178,7 @@ def register_extra_surface(mcp: FastMCP) -> None:
     if settings.tool_group_enabled("intune"):
         register_intune_tools(mcp)
     mcp.add_middleware(ToolPolicyMiddleware(MicrosoftToolPolicy(settings)))
+    align_served_effects(mcp)
 
 
 def get_mcp_instance() -> tuple[Any, ...]:

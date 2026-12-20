@@ -5,6 +5,7 @@ from microsoft_agent.api._graph_models import (
     validated_planner_etag,
 )
 from microsoft_agent.api.api_client_base import MicrosoftGraphApiBase
+from microsoft_agent.tool_effects import http_verb
 
 
 class MicrosoftGraphApiApps(MicrosoftGraphApiBase):
@@ -235,6 +236,8 @@ class MicrosoftGraphApiApps(MicrosoftGraphApiBase):
             print(f"Operation failed: {type(e).__name__}")
             return {"error": "Operation failed"}
 
+    # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
+    @http_verb("POST")
     async def create_onenote_page(
         self, data: dict[str, Any], params: dict | None = None
     ) -> dict[str, Any]:
@@ -345,6 +348,8 @@ class MicrosoftGraphApiApps(MicrosoftGraphApiBase):
             print(f"Operation failed: {type(e).__name__}")
             return {"error": "Operation failed"}
 
+    # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
+    @http_verb("POST")
     async def create_todo_task(
         self, todoTaskList_id: str, data: dict[str, Any], params: dict | None = None
     ) -> dict[str, Any]:
@@ -372,6 +377,8 @@ class MicrosoftGraphApiApps(MicrosoftGraphApiBase):
             print(f"Operation failed: {type(e).__name__}")
             return {"error": "Operation failed"}
 
+    # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
+    @http_verb("PATCH")
     async def update_todo_task(
         self,
         todoTaskList_id: str,
@@ -407,6 +414,8 @@ class MicrosoftGraphApiApps(MicrosoftGraphApiBase):
             print(f"Operation failed: {type(e).__name__}")
             return {"error": "Operation failed"}
 
+    # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
+    @http_verb("DELETE")
     async def delete_todo_task(
         self, todoTaskList_id: str, todoTask_id: str, params: dict | None = None
     ) -> dict[str, Any]:
@@ -514,6 +523,8 @@ class MicrosoftGraphApiApps(MicrosoftGraphApiBase):
             print(f"Operation failed: {type(e).__name__}")
             return {"error": "Operation failed"}
 
+    # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
+    @http_verb("POST")
     async def create_planner_task(
         self, data: dict[str, Any], params: dict | None = None
     ) -> dict[str, Any]:
@@ -539,6 +550,8 @@ class MicrosoftGraphApiApps(MicrosoftGraphApiBase):
             print(f"Operation failed: {type(e).__name__}")
             return {"error": "Operation failed"}
 
+    # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
+    @http_verb("PATCH")
     async def update_planner_task(
         self,
         plannerTask_id: str,
@@ -576,6 +589,8 @@ class MicrosoftGraphApiApps(MicrosoftGraphApiBase):
             print(f"Operation failed: {type(e).__name__}")
             return {"error": "Operation failed"}
 
+    # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
+    @http_verb("PATCH")
     async def update_planner_task_details(
         self,
         plannerTask_id: str,
@@ -613,6 +628,8 @@ class MicrosoftGraphApiApps(MicrosoftGraphApiBase):
             print(f"Operation failed: {type(e).__name__}")
             return {"error": "Operation failed"}
 
+    # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
+    @http_verb("POST")
     async def create_excel_chart(
         self,
         drive_id: str,
@@ -662,6 +679,8 @@ class MicrosoftGraphApiApps(MicrosoftGraphApiBase):
             print(f"Operation failed: {type(e).__name__}")
             return {"error": "Operation failed"}
 
+    # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
+    @http_verb("PATCH")
     async def format_excel_range(
         self,
         drive_id: str,
@@ -762,6 +781,8 @@ class MicrosoftGraphApiApps(MicrosoftGraphApiBase):
             print(f"Operation failed: {type(e).__name__}")
             return {"error": "Operation failed"}
 
+    # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
+    @http_verb("POST")
     async def sort_excel_range(
         self,
         drive_id: str,

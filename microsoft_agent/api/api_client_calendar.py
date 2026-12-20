@@ -4,6 +4,7 @@ from microsoft_agent.api._graph_models import (
     graph_model_from_dict,
 )
 from microsoft_agent.api.api_client_base import MicrosoftGraphApiBase
+from microsoft_agent.tool_effects import http_verb
 
 
 class MicrosoftGraphApiCalendar(MicrosoftGraphApiBase):
@@ -84,6 +85,8 @@ class MicrosoftGraphApiCalendar(MicrosoftGraphApiBase):
             print(f"Operation failed: {type(e).__name__}")
             return {"error": "Operation failed"}
 
+    # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
+    @http_verb("POST")
     async def create_calendar_event(
         self, data: dict[str, Any], params: dict | None = None
     ) -> dict[str, Any]:
@@ -109,6 +112,8 @@ class MicrosoftGraphApiCalendar(MicrosoftGraphApiBase):
             print(f"Operation failed: {type(e).__name__}")
             return {"error": "Operation failed"}
 
+    # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
+    @http_verb("PATCH")
     async def update_calendar_event(
         self, event_id: str, data: dict[str, Any], params: dict | None = None
     ) -> dict[str, Any]:
@@ -136,6 +141,8 @@ class MicrosoftGraphApiCalendar(MicrosoftGraphApiBase):
             print(f"Operation failed: {type(e).__name__}")
             return {"error": "Operation failed"}
 
+    # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
+    @http_verb("DELETE")
     async def delete_calendar_event(
         self, event_id: str, params: dict | None = None
     ) -> dict[str, Any]:
@@ -297,6 +304,8 @@ class MicrosoftGraphApiCalendar(MicrosoftGraphApiBase):
             print(f"Operation failed: {type(e).__name__}")
             return {"error": "Operation failed"}
 
+    # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
+    @http_verb("POST")
     async def create_specific_calendar_event(
         self, calendar_id: str, data: dict[str, Any], params: dict | None = None
     ) -> dict[str, Any]:
@@ -324,6 +333,8 @@ class MicrosoftGraphApiCalendar(MicrosoftGraphApiBase):
             print(f"Operation failed: {type(e).__name__}")
             return {"error": "Operation failed"}
 
+    # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
+    @http_verb("PATCH")
     async def update_specific_calendar_event(
         self,
         calendar_id: str,
@@ -359,6 +370,8 @@ class MicrosoftGraphApiCalendar(MicrosoftGraphApiBase):
             print(f"Operation failed: {type(e).__name__}")
             return {"error": "Operation failed"}
 
+    # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
+    @http_verb("DELETE")
     async def delete_specific_calendar_event(
         self, calendar_id: str, event_id: str, params: dict | None = None
     ) -> dict[str, Any]:
@@ -374,6 +387,8 @@ class MicrosoftGraphApiCalendar(MicrosoftGraphApiBase):
             print(f"Operation failed: {type(e).__name__}")
             return {"error": "Operation failed"}
 
+    # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
+    @http_verb("POST")
     async def find_meeting_times(
         self, data: dict[str, Any], params: dict | None = None
     ) -> dict[str, Any]:
@@ -446,6 +461,8 @@ class MicrosoftGraphApiCalendar(MicrosoftGraphApiBase):
             print(f"Operation failed: {type(e).__name__}")
             return {"error": "Operation failed"}
 
+    # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
+    @http_verb("POST")
     async def create_outlook_contact(
         self, data: dict[str, Any], params: dict | None = None
     ) -> dict[str, Any]:
@@ -471,6 +488,8 @@ class MicrosoftGraphApiCalendar(MicrosoftGraphApiBase):
             print(f"Operation failed: {type(e).__name__}")
             return {"error": "Operation failed"}
 
+    # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
+    @http_verb("PATCH")
     async def update_outlook_contact(
         self, contact_id: str, data: dict[str, Any], params: dict | None = None
     ) -> dict[str, Any]:
@@ -498,6 +517,8 @@ class MicrosoftGraphApiCalendar(MicrosoftGraphApiBase):
             print(f"Operation failed: {type(e).__name__}")
             return {"error": "Operation failed"}
 
+    # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
+    @http_verb("DELETE")
     async def delete_outlook_contact(
         self, contact_id: str, params: dict | None = None
     ) -> dict[str, Any]:
@@ -575,6 +596,8 @@ class MicrosoftGraphApiCalendar(MicrosoftGraphApiBase):
             print(f"Operation failed: {type(e).__name__}")
             return {"error": "Operation failed"}
 
+    # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
+    @http_verb("POST")
     async def create_online_meeting(
         self, data: dict[str, Any], params: dict | None = None
     ) -> dict[str, Any]:
@@ -600,6 +623,8 @@ class MicrosoftGraphApiCalendar(MicrosoftGraphApiBase):
             print(f"Operation failed: {type(e).__name__}")
             return {"error": "Operation failed"}
 
+    # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
+    @http_verb("PATCH")
     async def update_online_meeting(
         self, meeting_id: str, data: dict[str, Any], params: dict | None = None
     ) -> dict[str, Any]:
@@ -625,6 +650,8 @@ class MicrosoftGraphApiCalendar(MicrosoftGraphApiBase):
             print(f"Operation failed: {type(e).__name__}")
             return {"error": "Operation failed"}
 
+    # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
+    @http_verb("DELETE")
     async def delete_online_meeting(
         self, meeting_id: str, params: dict | None = None
     ) -> dict[str, Any]:
