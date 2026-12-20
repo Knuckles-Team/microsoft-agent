@@ -1,0 +1,4 @@
+FAIL CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005 test_every_served_tool_declares_its_effect: ASSERT is not a verbatim line of the test body
+FAIL CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005: CLAIM is not verbatim from the row text
+FAIL CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005: CLAIM is not verbatim from the row text
+bindings: 3 checked, 3 failed
