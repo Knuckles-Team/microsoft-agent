@@ -1,22 +1,23 @@
-# Microsoft Agent
+# Microsoft 365
 
-for the Scion SDK and Medulla ecosystem.
+Connects Microsoft 365 so you can create calendar events, draft Outlook emails, build PowerPoint slides, and run Power Automate flows.
 
-It supplies:
+**Ask your agent**
 
-- one modular asynchronous Graph client;
-- a compact intent-oriented MCP surface backed by action-routed provider tools;
-- delegated, application, on-behalf-of, external-token, managed-identity, and
-  workload-identity authentication;
-- fail-closed read, write, and destructive action policy;
-- optional document, Office bridge, Power Platform, Intune, and Windows companion
-  connection points;
-- governed Medulla ingestion with provider-owned ontology, mappings,
-  provenance, schema fingerprints, and quarantine; and
-- one consolidated `microsoft-agent-operations` skill.
+- What is on my calendar for the rest of today?
+- Draft an email to the project team about the deadline.
+- Which managed devices are missing the latest security policy?
 
-The package contains no tenant profile, credentials, token cache, database, local
-filesystem configuration, endpoint inventory, or customized ontology.
+**Use it through Arbora.** Connect your assistant once with `arbora plugin install --harness <your harness>`,
+then ask in plain words, or look for its tools with `find(intent="Microsoft 365 tools")`. [How to use Arbora](/use/).
+
+**Install it on its own**
+
+```
+pip install microsoft-agent
+```
+
+**What needs your approval.** Anything that changes data asks first, for example `microsoft_create_calendar_event`, `microsoft_create_specific_calendar_event`, `microsoft_create_draft_email`, `microsoft_add_mail_attachment`.
 
 ## Start here
 
