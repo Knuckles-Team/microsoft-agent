@@ -496,7 +496,7 @@ CONTRACTS = (
             ToolStep(
                 tool="microsoft_list_learning_providers",
                 params=("params",),
-                result=("result",),
+                result=("value", "truncated"),
                 refusals=(
                     Refusal(
                         code="FORBIDDEN",
@@ -1755,7 +1755,7 @@ CONTRACTS = (
             ToolStep(
                 tool="microsoft_list_subscriptions",
                 params=("params",),
-                result=("result",),
+                result=("value", "truncated"),
                 refusals=(
                     Refusal(
                         code="FORBIDDEN",
@@ -3297,7 +3297,7 @@ CONTRACTS = (
             ToolStep(
                 tool="list_office_sessions",
                 params=(),
-                result=("result",),
+                result=("sessions", "count"),
                 refusals=(
                     Refusal(
                         code="FORBIDDEN",
@@ -3509,7 +3509,7 @@ CONTRACTS = (
             ToolStep(
                 tool="microsoft_list_device_configurations",
                 params=("params",),
-                result=("result",),
+                result=("value", "truncated"),
                 refusals=(
                     Refusal(
                         code="FORBIDDEN",
@@ -3679,7 +3679,7 @@ CONTRACTS = (
             ToolStep(
                 tool="microsoft_list_domain_service_configuration_records",
                 params=("domain_id", "params"),
-                result=("result",),
+                result=("value", "truncated"),
                 refusals=(
                     Refusal(
                         code="NOT_FOUND",
@@ -4062,7 +4062,7 @@ CONTRACTS = (
             ToolStep(
                 tool="microsoft_list_accounts",
                 params=(),
-                result=("result",),
+                result=("accounts", "count"),
                 refusals=(
                     Refusal(
                         code="FORBIDDEN",
@@ -4073,7 +4073,7 @@ CONTRACTS = (
             ToolStep(
                 tool="microsoft_search_tools",
                 params=("limit", "query"),
-                result=("result",),
+                result=("matches", "truncated"),
                 refusals=(
                     Refusal(
                         code="FORBIDDEN",

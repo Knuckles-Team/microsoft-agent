@@ -56,7 +56,7 @@ R = read-only, W = changes data, D = destructive (needs approval). Parameters in
 | `activate_power_automate_flow` | W | etag, idempotency_key, workflow_id |
 | `cancel_power_automate_desktop_flow_run` | D | flow_session_id |
 | `deactivate_power_automate_flow` | W | etag, idempotency_key, workflow_id |
-| `get_power_automate_desktop_flow_outputs` | R | flow_session_id |
+| `get_power_automate_desktop_flow_outputs` | R | confirm, flow_session_id |
 | `get_power_automate_desktop_flow_run` | R | flow_session_id |
 | `get_power_automate_desktop_flow_schema` | R | flow_name, kind |
 | `get_power_automate_flow` | R | workflow_id |

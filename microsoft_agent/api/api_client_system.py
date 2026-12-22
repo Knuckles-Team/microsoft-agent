@@ -36,12 +36,13 @@ class MicrosoftGraphApiSystem(MicrosoftGraphApiBase):
             return "Authenticated with workload identity"
         return "Not authenticated."
 
-    def list_accounts(self) -> list[dict[str, Any]]:
-        """List accounts."""
-        return self.auth_manager.list_accounts()
+    def list_accounts(self) -> dict[str, Any]:
+        """List the signed-in accounts and how many there are."""
+        accounts = self.auth_manager.list_accounts()
+        return {"accounts": accounts, "count": len(accounts)}
 
-    def search_tools(self, query: str, limit: int = 10) -> list[str]:
-        """Search methods in this class."""
+    def search_tools(self, query: str, limit: int = 10) -> dict[str, Any]:
+        """Search the operations by name; ``truncated`` says the limit was reached."""
 
         matches = []
         for name in dir(self):
@@ -51,4 +52,4 @@ class MicrosoftGraphApiSystem(MicrosoftGraphApiBase):
                 matches.append(name)
             if len(matches) >= limit:
                 break
-        return matches
+        return {"matches": matches, "truncated": len(matches) >= limit}

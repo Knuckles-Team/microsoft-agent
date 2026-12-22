@@ -57,6 +57,12 @@ The fleet operator and the engine rely on this behaviour of ``: its pack adds te
 - The `microsoft-agent` package keeps the entry point and module layout named in the rows.
 - The shared SDK supplies the transport, authentication, retry and certification helpers the rows reuse.
 
+## Overlap check
+
+- `nextcloud-agent` serves files, calendars and shares of a self-hosted server. It reaches neither Microsoft Graph, Intune nor Power Platform.
+- `atlassian-agent` serves issues and pages. It shares only the core person and event classes with this connector.
+- Neither can carry these operations: Microsoft Graph needs its own identity platform, permission scopes and throttling rules, so this connector stays separate.
+
 ## Cross-connector use cases
 
 The Microsoft Graph classes join with the classes other fleet connectors serve through the keyed opaque identifiers the core ontology carries; each competency question joins the microsoft pack with the atlassian-agent and nextcloud-agent packs, which extend the same core classes. Instances use keyed opaque identifiers; provider names, addresses and content are not properties in this projection.

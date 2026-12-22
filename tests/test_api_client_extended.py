@@ -138,7 +138,10 @@ class TestMicrosoftGraphApi:
             with patch("microsoft_agent.api.api_client_base.AuthManagerCredential"):
                 api = MicrosoftGraphApi(mock_auth_manager)
                 result = api.list_accounts()
-                assert result == [{"username": "test@example.com"}]
+                assert result == {
+                    "accounts": [{"username": "test@example.com"}],
+                    "count": 1,
+                }
 
     def test_search_tools(self, mock_auth_manager):
         """Test search_tools."""
@@ -151,8 +154,9 @@ class TestMicrosoftGraphApi:
             with patch("microsoft_agent.api.api_client_base.AuthManagerCredential"):
                 api = MicrosoftGraphApi(mock_auth_manager)
                 result = api.search_tools("mail", limit=5)
-                assert isinstance(result, list)
-                assert all("mail" in name.lower() for name in result)
+                assert len(result["matches"]) == 5
+                assert result["truncated"] is True
+                assert all("mail" in name.lower() for name in result["matches"])
 
     def test_search_tools_limit(self, mock_auth_manager):
         """Test search_tools with limit."""
@@ -165,7 +169,7 @@ class TestMicrosoftGraphApi:
             with patch("microsoft_agent.api.api_client_base.AuthManagerCredential"):
                 api = MicrosoftGraphApi(mock_auth_manager)
                 result = api.search_tools("list", limit=3)
-                assert len(result) <= 3
+                assert len(result["matches"]) == 3
 
 
 @pytest.mark.asyncio
