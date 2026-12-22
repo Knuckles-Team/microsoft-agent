@@ -1,5 +1,6 @@
 from typing import Any
 
+from microsoft_agent.api._graph_errors import operation_failure
 from microsoft_agent.api._graph_models import (
     graph_model_from_dict,
 )
@@ -25,8 +26,7 @@ class MicrosoftGraphApiCalendar(MicrosoftGraphApiBase):
             native_response.raise_for_status()
             return native_response.json()
         except Exception as e:
-            print(f"Operation failed: {type(e).__name__}")
-            return {"error": "Operation failed"}
+            return operation_failure(e)
 
     async def get_calendar_event(
         self,
@@ -49,8 +49,7 @@ class MicrosoftGraphApiCalendar(MicrosoftGraphApiBase):
             native_response.raise_for_status()
             return native_response.json()
         except Exception as e:
-            print(f"Operation failed: {type(e).__name__}")
-            return {"error": "Operation failed"}
+            return operation_failure(e)
 
     # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
     @http_verb("POST")
@@ -70,8 +69,7 @@ class MicrosoftGraphApiCalendar(MicrosoftGraphApiBase):
             native_response.raise_for_status()
             return native_response.json()
         except Exception as e:
-            print(f"Operation failed: {type(e).__name__}")
-            return {"error": "Operation failed"}
+            return operation_failure(e)
 
     # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
     @http_verb("PATCH")
@@ -93,8 +91,7 @@ class MicrosoftGraphApiCalendar(MicrosoftGraphApiBase):
             native_response.raise_for_status()
             return native_response.json()
         except Exception as e:
-            print(f"Operation failed: {type(e).__name__}")
-            return {"error": "Operation failed"}
+            return operation_failure(e)
 
     # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
     @http_verb("DELETE")
@@ -111,8 +108,7 @@ class MicrosoftGraphApiCalendar(MicrosoftGraphApiBase):
             )
             return {"status": "success"}
         except Exception as e:
-            print(f"Operation failed: {type(e).__name__}")
-            return {"error": "Operation failed"}
+            return operation_failure(e)
 
     async def list_calendars(self, params: dict | None = None) -> dict[str, Any]:
         """List calendars."""
@@ -125,8 +121,7 @@ class MicrosoftGraphApiCalendar(MicrosoftGraphApiBase):
             native_response.raise_for_status()
             return native_response.json()
         except Exception as e:
-            print(f"Operation failed: {type(e).__name__}")
-            return {"error": "Operation failed"}
+            return operation_failure(e)
 
     async def get_calendar_view(
         self, params: dict | None = None, timezone: str | None = None
@@ -144,8 +139,7 @@ class MicrosoftGraphApiCalendar(MicrosoftGraphApiBase):
             native_response.raise_for_status()
             return native_response.json()
         except Exception as e:
-            print(f"Operation failed: {type(e).__name__}")
-            return {"error": "Operation failed"}
+            return operation_failure(e)
 
     async def list_specific_calendar_events(
         self,
@@ -168,8 +162,7 @@ class MicrosoftGraphApiCalendar(MicrosoftGraphApiBase):
             native_response.raise_for_status()
             return native_response.json()
         except Exception as e:
-            print(f"Operation failed: {type(e).__name__}")
-            return {"error": "Operation failed"}
+            return operation_failure(e)
 
     async def get_specific_calendar_event(
         self,
@@ -198,8 +191,7 @@ class MicrosoftGraphApiCalendar(MicrosoftGraphApiBase):
             native_response.raise_for_status()
             return native_response.json()
         except Exception as e:
-            print(f"Operation failed: {type(e).__name__}")
-            return {"error": "Operation failed"}
+            return operation_failure(e)
 
     # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
     @http_verb("POST")
@@ -221,8 +213,7 @@ class MicrosoftGraphApiCalendar(MicrosoftGraphApiBase):
             native_response.raise_for_status()
             return native_response.json()
         except Exception as e:
-            print(f"Operation failed: {type(e).__name__}")
-            return {"error": "Operation failed"}
+            return operation_failure(e)
 
     # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
     @http_verb("PATCH")
@@ -254,8 +245,7 @@ class MicrosoftGraphApiCalendar(MicrosoftGraphApiBase):
             native_response.raise_for_status()
             return native_response.json()
         except Exception as e:
-            print(f"Operation failed: {type(e).__name__}")
-            return {"error": "Operation failed"}
+            return operation_failure(e)
 
     # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
     @http_verb("DELETE")
@@ -279,8 +269,7 @@ class MicrosoftGraphApiCalendar(MicrosoftGraphApiBase):
             )
             return {"status": "success"}
         except Exception as e:
-            print(f"Operation failed: {type(e).__name__}")
-            return {"error": "Operation failed"}
+            return operation_failure(e)
 
     # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
     @http_verb("POST")
@@ -304,8 +293,7 @@ class MicrosoftGraphApiCalendar(MicrosoftGraphApiBase):
             native_response.raise_for_status()
             return native_response.json()
         except Exception as e:
-            print(f"Operation failed: {type(e).__name__}")
-            return {"error": "Operation failed"}
+            return operation_failure(e)
 
     async def list_outlook_contacts(self, params: dict | None = None) -> dict[str, Any]:
         """List Outlook contacts."""
@@ -318,8 +306,7 @@ class MicrosoftGraphApiCalendar(MicrosoftGraphApiBase):
             native_response.raise_for_status()
             return native_response.json()
         except Exception as e:
-            print(f"Operation failed: {type(e).__name__}")
-            return {"error": "Operation failed"}
+            return operation_failure(e)
 
     async def get_outlook_contact(
         self, contact_id: str, params: dict | None = None
@@ -336,8 +323,7 @@ class MicrosoftGraphApiCalendar(MicrosoftGraphApiBase):
             native_response.raise_for_status()
             return native_response.json()
         except Exception as e:
-            print(f"Operation failed: {type(e).__name__}")
-            return {"error": "Operation failed"}
+            return operation_failure(e)
 
     # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
     @http_verb("POST")
@@ -357,8 +343,7 @@ class MicrosoftGraphApiCalendar(MicrosoftGraphApiBase):
             native_response.raise_for_status()
             return native_response.json()
         except Exception as e:
-            print(f"Operation failed: {type(e).__name__}")
-            return {"error": "Operation failed"}
+            return operation_failure(e)
 
     # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
     @http_verb("PATCH")
@@ -380,8 +365,7 @@ class MicrosoftGraphApiCalendar(MicrosoftGraphApiBase):
             native_response.raise_for_status()
             return native_response.json()
         except Exception as e:
-            print(f"Operation failed: {type(e).__name__}")
-            return {"error": "Operation failed"}
+            return operation_failure(e)
 
     # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
     @http_verb("DELETE")
@@ -401,8 +385,7 @@ class MicrosoftGraphApiCalendar(MicrosoftGraphApiBase):
             )
             return {"status": "success"}
         except Exception as e:
-            print(f"Operation failed: {type(e).__name__}")
-            return {"error": "Operation failed"}
+            return operation_failure(e)
 
     async def list_online_meetings(self, params: dict | None = None) -> dict[str, Any]:
         """List online meetings for the current user."""
@@ -415,8 +398,7 @@ class MicrosoftGraphApiCalendar(MicrosoftGraphApiBase):
             native_response.raise_for_status()
             return native_response.json()
         except Exception as e:
-            print(f"Operation failed: {type(e).__name__}")
-            return {"error": "Operation failed"}
+            return operation_failure(e)
 
     async def get_online_meeting(
         self, meeting_id: str, params: dict | None = None
@@ -433,8 +415,7 @@ class MicrosoftGraphApiCalendar(MicrosoftGraphApiBase):
             native_response.raise_for_status()
             return native_response.json()
         except Exception as e:
-            print(f"Operation failed: {type(e).__name__}")
-            return {"error": "Operation failed"}
+            return operation_failure(e)
 
     # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
     @http_verb("POST")
@@ -455,8 +436,7 @@ class MicrosoftGraphApiCalendar(MicrosoftGraphApiBase):
             native_response.raise_for_status()
             return native_response.json()
         except Exception as e:
-            print(f"Operation failed: {type(e).__name__}")
-            return {"error": "Operation failed"}
+            return operation_failure(e)
 
     # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
     @http_verb("PATCH")
@@ -479,8 +459,7 @@ class MicrosoftGraphApiCalendar(MicrosoftGraphApiBase):
             native_response.raise_for_status()
             return native_response.json()
         except Exception as e:
-            print(f"Operation failed: {type(e).__name__}")
-            return {"error": "Operation failed"}
+            return operation_failure(e)
 
     # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
     @http_verb("DELETE")
@@ -501,8 +480,7 @@ class MicrosoftGraphApiCalendar(MicrosoftGraphApiBase):
             native_response.raise_for_status()
             return {"status": "deleted"}
         except Exception as e:
-            print(f"Operation failed: {type(e).__name__}")
-            return {"error": "Operation failed"}
+            return operation_failure(e)
 
     async def list_virtual_events(self, params: dict | None = None) -> dict[str, Any]:
         """List virtual event townhalls."""
@@ -517,5 +495,4 @@ class MicrosoftGraphApiCalendar(MicrosoftGraphApiBase):
             native_response.raise_for_status()
             return native_response.json()
         except Exception as e:
-            print(f"Operation failed: {type(e).__name__}")
-            return {"error": "Operation failed"}
+            return operation_failure(e)

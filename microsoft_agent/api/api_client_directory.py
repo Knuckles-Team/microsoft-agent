@@ -2,6 +2,7 @@ from typing import Any
 
 from scion_sdk.mcp.destructive import destructive_operation
 
+from microsoft_agent.api._graph_errors import operation_failure
 from microsoft_agent.api._graph_models import (
     graph_model_from_dict,
 )
@@ -23,8 +24,7 @@ class MicrosoftGraphApiDirectory(MicrosoftGraphApiBase):
             native_response.raise_for_status()
             return native_response.json()
         except Exception as e:
-            print(f"Operation failed: {type(e).__name__}")
-            return {"error": "Operation failed"}
+            return operation_failure(e)
 
     async def list_chats(self, params: dict | None = None) -> dict[str, Any]:
         """List user chats."""
@@ -37,8 +37,7 @@ class MicrosoftGraphApiDirectory(MicrosoftGraphApiBase):
             native_response.raise_for_status()
             return native_response.json()
         except Exception as e:
-            print(f"Operation failed: {type(e).__name__}")
-            return {"error": "Operation failed"}
+            return operation_failure(e)
 
     async def get_chat(
         self, chat_id: str, params: dict | None = None
@@ -55,8 +54,7 @@ class MicrosoftGraphApiDirectory(MicrosoftGraphApiBase):
             native_response.raise_for_status()
             return native_response.json()
         except Exception as e:
-            print(f"Operation failed: {type(e).__name__}")
-            return {"error": "Operation failed"}
+            return operation_failure(e)
 
     async def list_joined_teams(self, params: dict | None = None) -> dict[str, Any]:
         """List joined teams."""
@@ -69,8 +67,7 @@ class MicrosoftGraphApiDirectory(MicrosoftGraphApiBase):
             native_response.raise_for_status()
             return native_response.json()
         except Exception as e:
-            print(f"Operation failed: {type(e).__name__}")
-            return {"error": "Operation failed"}
+            return operation_failure(e)
 
     async def get_team(
         self, team_id: str, params: dict | None = None
@@ -87,8 +84,7 @@ class MicrosoftGraphApiDirectory(MicrosoftGraphApiBase):
             native_response.raise_for_status()
             return native_response.json()
         except Exception as e:
-            print(f"Operation failed: {type(e).__name__}")
-            return {"error": "Operation failed"}
+            return operation_failure(e)
 
     async def list_team_channels(
         self, team_id: str, params: dict | None = None
@@ -105,8 +101,7 @@ class MicrosoftGraphApiDirectory(MicrosoftGraphApiBase):
             native_response.raise_for_status()
             return native_response.json()
         except Exception as e:
-            print(f"Operation failed: {type(e).__name__}")
-            return {"error": "Operation failed"}
+            return operation_failure(e)
 
     async def get_team_channel(
         self, team_id: str, channel_id: str, params: dict | None = None
@@ -126,8 +121,7 @@ class MicrosoftGraphApiDirectory(MicrosoftGraphApiBase):
             native_response.raise_for_status()
             return native_response.json()
         except Exception as e:
-            print(f"Operation failed: {type(e).__name__}")
-            return {"error": "Operation failed"}
+            return operation_failure(e)
 
     async def list_team_members(
         self, team_id: str, params: dict | None = None
@@ -144,8 +138,7 @@ class MicrosoftGraphApiDirectory(MicrosoftGraphApiBase):
             native_response.raise_for_status()
             return native_response.json()
         except Exception as e:
-            print(f"Operation failed: {type(e).__name__}")
-            return {"error": "Operation failed"}
+            return operation_failure(e)
 
     async def list_groups(self, params: dict | None = None) -> dict[str, Any]:
         """List all Microsoft 365 groups and security groups."""
@@ -158,8 +151,7 @@ class MicrosoftGraphApiDirectory(MicrosoftGraphApiBase):
             native_response.raise_for_status()
             return native_response.json()
         except Exception as e:
-            print(f"Operation failed: {type(e).__name__}")
-            return {"error": "Operation failed"}
+            return operation_failure(e)
 
     async def get_group(
         self, group_id: str, params: dict | None = None
@@ -176,8 +168,7 @@ class MicrosoftGraphApiDirectory(MicrosoftGraphApiBase):
             native_response.raise_for_status()
             return native_response.json()
         except Exception as e:
-            print(f"Operation failed: {type(e).__name__}")
-            return {"error": "Operation failed"}
+            return operation_failure(e)
 
     # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
     @http_verb("POST")
@@ -198,8 +189,7 @@ class MicrosoftGraphApiDirectory(MicrosoftGraphApiBase):
             native_response.raise_for_status()
             return native_response.json()
         except Exception as e:
-            print(f"Operation failed: {type(e).__name__}")
-            return {"error": "Operation failed"}
+            return operation_failure(e)
 
     # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
     @http_verb("PATCH")
@@ -220,8 +210,7 @@ class MicrosoftGraphApiDirectory(MicrosoftGraphApiBase):
             native_response.raise_for_status()
             return native_response.json()
         except Exception as e:
-            print(f"Operation failed: {type(e).__name__}")
-            return {"error": "Operation failed"}
+            return operation_failure(e)
 
     # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
     @http_verb("DELETE")
@@ -240,8 +229,7 @@ class MicrosoftGraphApiDirectory(MicrosoftGraphApiBase):
             native_response.raise_for_status()
             return {"status": "deleted"}
         except Exception as e:
-            print(f"Operation failed: {type(e).__name__}")
-            return {"error": "Operation failed"}
+            return operation_failure(e)
 
     async def list_group_members(
         self, group_id: str, params: dict | None = None
@@ -258,8 +246,7 @@ class MicrosoftGraphApiDirectory(MicrosoftGraphApiBase):
             native_response.raise_for_status()
             return native_response.json()
         except Exception as e:
-            print(f"Operation failed: {type(e).__name__}")
-            return {"error": "Operation failed"}
+            return operation_failure(e)
 
     # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
     @http_verb("POST")
@@ -287,8 +274,7 @@ class MicrosoftGraphApiDirectory(MicrosoftGraphApiBase):
             native_response.raise_for_status()
             return {"status": "member added"}
         except Exception as e:
-            print(f"Operation failed: {type(e).__name__}")
-            return {"error": "Operation failed"}
+            return operation_failure(e)
 
     # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
     @http_verb("DELETE")
@@ -313,8 +299,7 @@ class MicrosoftGraphApiDirectory(MicrosoftGraphApiBase):
             native_response.raise_for_status()
             return {"status": "member removed"}
         except Exception as e:
-            print(f"Operation failed: {type(e).__name__}")
-            return {"error": "Operation failed"}
+            return operation_failure(e)
 
     async def list_group_owners(
         self, group_id: str, params: dict | None = None
@@ -331,8 +316,7 @@ class MicrosoftGraphApiDirectory(MicrosoftGraphApiBase):
             native_response.raise_for_status()
             return native_response.json()
         except Exception as e:
-            print(f"Operation failed: {type(e).__name__}")
-            return {"error": "Operation failed"}
+            return operation_failure(e)
 
     async def list_group_conversations(
         self, group_id: str, params: dict | None = None
@@ -349,8 +333,7 @@ class MicrosoftGraphApiDirectory(MicrosoftGraphApiBase):
             native_response.raise_for_status()
             return native_response.json()
         except Exception as e:
-            print(f"Operation failed: {type(e).__name__}")
-            return {"error": "Operation failed"}
+            return operation_failure(e)
 
     async def list_presences(self, params: dict | None = None) -> dict[str, Any]:
         """List presence information for users."""
@@ -365,8 +348,7 @@ class MicrosoftGraphApiDirectory(MicrosoftGraphApiBase):
             native_response.raise_for_status()
             return native_response.json()
         except Exception as e:
-            print(f"Operation failed: {type(e).__name__}")
-            return {"error": "Operation failed"}
+            return operation_failure(e)
 
     async def get_presence(
         self, user_id: str, params: dict | None = None
@@ -383,8 +365,7 @@ class MicrosoftGraphApiDirectory(MicrosoftGraphApiBase):
             native_response.raise_for_status()
             return native_response.json()
         except Exception as e:
-            print(f"Operation failed: {type(e).__name__}")
-            return {"error": "Operation failed"}
+            return operation_failure(e)
 
     async def get_my_presence(self, params: dict | None = None) -> dict[str, Any]:
         """Get current user's presence."""
@@ -397,8 +378,7 @@ class MicrosoftGraphApiDirectory(MicrosoftGraphApiBase):
             native_response.raise_for_status()
             return native_response.json()
         except Exception as e:
-            print(f"Operation failed: {type(e).__name__}")
-            return {"error": "Operation failed"}
+            return operation_failure(e)
 
     async def get_office365_active_users(
         self, period: str = "D7", params: dict | None = None
@@ -418,8 +398,7 @@ class MicrosoftGraphApiDirectory(MicrosoftGraphApiBase):
             native_response.raise_for_status()
             return {"content": native_response.text}
         except Exception as e:
-            print(f"Operation failed: {type(e).__name__}")
-            return {"error": "Operation failed"}
+            return operation_failure(e)
 
     async def get_teams_user_activity(
         self, period: str = "D7", params: dict | None = None
@@ -437,8 +416,7 @@ class MicrosoftGraphApiDirectory(MicrosoftGraphApiBase):
             native_response.raise_for_status()
             return {"content": native_response.text}
         except Exception as e:
-            print(f"Operation failed: {type(e).__name__}")
-            return {"error": "Operation failed"}
+            return operation_failure(e)
 
     async def list_risky_users(self, params: dict | None = None) -> dict[str, Any]:
         """List risky users."""
@@ -453,8 +431,7 @@ class MicrosoftGraphApiDirectory(MicrosoftGraphApiBase):
             native_response.raise_for_status()
             return native_response.json()
         except Exception as e:
-            print(f"Operation failed: {type(e).__name__}")
-            return {"error": "Operation failed"}
+            return operation_failure(e)
 
     async def get_risky_user(
         self, user_id: str, params: dict | None = None
@@ -474,8 +451,7 @@ class MicrosoftGraphApiDirectory(MicrosoftGraphApiBase):
             native_response.raise_for_status()
             return native_response.json()
         except Exception as e:
-            print(f"Operation failed: {type(e).__name__}")
-            return {"error": "Operation failed"}
+            return operation_failure(e)
 
     # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
     @http_verb("POST")
@@ -502,8 +478,7 @@ class MicrosoftGraphApiDirectory(MicrosoftGraphApiBase):
             native_response.raise_for_status()
             return {"status": "dismissed"}
         except Exception as e:
-            print(f"Operation failed: {type(e).__name__}")
-            return {"error": "Operation failed"}
+            return operation_failure(e)
 
     async def list_education_users(self, params: dict | None = None) -> dict[str, Any]:
         """List education users."""
@@ -516,5 +491,4 @@ class MicrosoftGraphApiDirectory(MicrosoftGraphApiBase):
             native_response.raise_for_status()
             return native_response.json()
         except Exception as e:
-            print(f"Operation failed: {type(e).__name__}")
-            return {"error": "Operation failed"}
+            return operation_failure(e)

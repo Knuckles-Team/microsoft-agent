@@ -9,12 +9,14 @@ from __future__ import annotations
 import base64
 import inspect
 from typing import Any
+from uuid import uuid4
 
 import pytest
 from _graph_wire import BASE_URL, graph_api
 
 from microsoft_agent.api._graph_requests import UnsupportedGraphParameter
 from microsoft_agent.api_client import MicrosoftGraphApi
+from microsoft_agent.output_models import GraphReadError
 
 pytestmark = [
     pytest.mark.asyncio,
@@ -146,6 +148,52 @@ async def test_a_wrong_value_is_refused_before_the_request() -> None:
 async def test_a_graph_failure_is_an_error_reply() -> None:
     """A failure status is never reported as success, for a read or a delete."""
     api, sent = graph_api({"error": {"code": "Forbidden"}}, status=403)
-    assert await api.list_users() == {"error": "Operation failed"}
-    assert await api.delete_mail_message("message-1") == {"error": "Operation failed"}
+    refused = {"error": "Operation failed", "status": 403, "code": "Forbidden"}
+    assert await api.list_users() == refused
+    assert await api.delete_mail_message("message-1") == refused
     assert len(sent) == 2
+
+
+# spec: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R008
+@pytest.mark.spec("CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R008")
+@pytest.mark.parametrize("name", OPERATIONS)
+async def test_a_failed_operation_says_why_and_nothing_private(
+    name, capfd, caplog
+) -> None:
+    """Status and code reach the caller; no text of Graph and no stdout line."""
+    private = f"mailbox-{uuid4().hex}"
+    error = {"code": "ErrorAccessDenied", "message": f"{private} is not allowed"}
+    api, sent = graph_api({"error": error}, status=403)
+    with caplog.at_level("INFO", logger="microsoft_agent"):
+        try:
+            said = str(await getattr(api, name)(**_arguments(name)))
+        except GraphReadError as failure:
+            said = str(failure)
+    assert len(sent) == 1
+    assert "403" in said
+    assert "ErrorAccessDenied" in said
+    captured = capfd.readouterr()
+    assert captured.out == ""
+    assert private not in said + captured.err + caplog.text
+    assert BASE_URL not in said + captured.err + caplog.text
+
+
+# spec: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R008
+@pytest.mark.spec("CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R008")
+@pytest.mark.parametrize(
+    "error", [{"code": "a sentence with user@example.com"}, {"code": 7}, "text", None]
+)
+async def test_a_code_that_is_no_code_is_left_out(error) -> None:
+    """Only a single word counts as a code, so no text can pass as one."""
+    api, _ = graph_api({"error": error}, status=500)
+    assert await api.list_users() == {"error": "Operation failed", "status": 500}
+
+
+# spec: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R008
+@pytest.mark.spec("CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R008")
+@pytest.mark.parametrize("name", OPERATIONS)
+async def test_no_operation_writes_to_stdout(name, capfd) -> None:
+    """Standard output belongs to the MCP messages of a stdio server."""
+    api, _ = graph_api({"id": "1", "value": []})
+    await getattr(api, name)(**_arguments(name))
+    assert capfd.readouterr().out == ""

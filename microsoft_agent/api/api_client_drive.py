@@ -2,6 +2,7 @@ from typing import Any
 
 from scion_sdk.mcp.destructive import destructive_operation
 
+from microsoft_agent.api._graph_errors import operation_failure
 from microsoft_agent.api._graph_models import (
     comma_separated_values,
     graph_model_from_dict,
@@ -24,8 +25,7 @@ class MicrosoftGraphApiDrive(MicrosoftGraphApiBase):
             native_response.raise_for_status()
             return native_response.json()
         except Exception as e:
-            print(f"Operation failed: {type(e).__name__}")
-            return {"error": "Operation failed"}
+            return operation_failure(e)
 
     async def get_drive_root_item(
         self, drive_id: str, params: dict | None = None
@@ -42,8 +42,7 @@ class MicrosoftGraphApiDrive(MicrosoftGraphApiBase):
             native_response.raise_for_status()
             return native_response.json()
         except Exception as e:
-            print(f"Operation failed: {type(e).__name__}")
-            return {"error": "Operation failed"}
+            return operation_failure(e)
 
     async def list_folder_files(
         self, drive_id: str, driveItem_id: str, params: dict | None = None
@@ -65,8 +64,7 @@ class MicrosoftGraphApiDrive(MicrosoftGraphApiBase):
             native_response.raise_for_status()
             return native_response.json()
         except Exception as e:
-            print(f"Operation failed: {type(e).__name__}")
-            return {"error": "Operation failed"}
+            return operation_failure(e)
 
     # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
     @http_verb("GET")
@@ -95,8 +93,7 @@ class MicrosoftGraphApiDrive(MicrosoftGraphApiBase):
                 return {"content": base64.b64encode(response).decode("utf-8")}
             return {"error": "Unexpected response type"}
         except Exception as e:
-            print(f"Operation failed: {type(e).__name__}")
-            return {"error": "Operation failed"}
+            return operation_failure(e)
 
     # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
     @http_verb("DELETE")
@@ -120,8 +117,7 @@ class MicrosoftGraphApiDrive(MicrosoftGraphApiBase):
             )
             return {"status": "success"}
         except Exception as e:
-            print(f"Operation failed: {type(e).__name__}")
-            return {"error": "Operation failed"}
+            return operation_failure(e)
 
     # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
     @http_verb("PUT")
@@ -157,8 +153,7 @@ class MicrosoftGraphApiDrive(MicrosoftGraphApiBase):
             native_response.raise_for_status()
             return native_response.json()
         except Exception as e:
-            print(f"Operation failed: {type(e).__name__}")
-            return {"error": "Operation failed"}
+            return operation_failure(e)
 
     async def list_sites(self, params: dict | None = None) -> dict[str, Any]:
         """List SharePoint sites."""
@@ -171,8 +166,7 @@ class MicrosoftGraphApiDrive(MicrosoftGraphApiBase):
             native_response.raise_for_status()
             return native_response.json()
         except Exception as e:
-            print(f"Operation failed: {type(e).__name__}")
-            return {"error": "Operation failed"}
+            return operation_failure(e)
 
     async def get_site(
         self, site_id: str, params: dict | None = None
@@ -189,8 +183,7 @@ class MicrosoftGraphApiDrive(MicrosoftGraphApiBase):
             native_response.raise_for_status()
             return native_response.json()
         except Exception as e:
-            print(f"Operation failed: {type(e).__name__}")
-            return {"error": "Operation failed"}
+            return operation_failure(e)
 
     async def list_site_drives(
         self, site_id: str, params: dict | None = None
@@ -207,8 +200,7 @@ class MicrosoftGraphApiDrive(MicrosoftGraphApiBase):
             native_response.raise_for_status()
             return native_response.json()
         except Exception as e:
-            print(f"Operation failed: {type(e).__name__}")
-            return {"error": "Operation failed"}
+            return operation_failure(e)
 
     async def list_site_lists(
         self, site_id: str, params: dict | None = None
@@ -225,8 +217,7 @@ class MicrosoftGraphApiDrive(MicrosoftGraphApiBase):
             native_response.raise_for_status()
             return native_response.json()
         except Exception as e:
-            print(f"Operation failed: {type(e).__name__}")
-            return {"error": "Operation failed"}
+            return operation_failure(e)
 
     async def get_site_list(
         self, site_id: str, list_id: str, params: dict | None = None
@@ -245,8 +236,7 @@ class MicrosoftGraphApiDrive(MicrosoftGraphApiBase):
             native_response.raise_for_status()
             return native_response.json()
         except Exception as e:
-            print(f"Operation failed: {type(e).__name__}")
-            return {"error": "Operation failed"}
+            return operation_failure(e)
 
     async def get_sharepoint_site_by_path(
         self, site_id: str, path: str, params: dict | None = None
@@ -265,8 +255,7 @@ class MicrosoftGraphApiDrive(MicrosoftGraphApiBase):
             native_response.raise_for_status()
             return native_response.json()
         except Exception as e:
-            print(f"Operation failed: {type(e).__name__}")
-            return {"error": "Operation failed"}
+            return operation_failure(e)
 
     async def get_sharepoint_sites_delta(
         self,
@@ -397,8 +386,7 @@ class MicrosoftGraphApiDrive(MicrosoftGraphApiBase):
                 result["partial"] = True
             return result
         except Exception as e:
-            print(f"Operation failed: {type(e).__name__}")
-            return {"error": "Operation failed"}
+            return operation_failure(e)
 
     async def list_sharepoint_site_list_items(
         self, site_id: str, list_id: str, params: dict | None = None
@@ -418,8 +406,7 @@ class MicrosoftGraphApiDrive(MicrosoftGraphApiBase):
             native_response.raise_for_status()
             return native_response.json()
         except Exception as e:
-            print(f"Operation failed: {type(e).__name__}")
-            return {"error": "Operation failed"}
+            return operation_failure(e)
 
     async def get_sharepoint_site_list_item(
         self,
@@ -446,8 +433,7 @@ class MicrosoftGraphApiDrive(MicrosoftGraphApiBase):
             native_response.raise_for_status()
             return native_response.json()
         except Exception as e:
-            print(f"Operation failed: {type(e).__name__}")
-            return {"error": "Operation failed"}
+            return operation_failure(e)
 
     async def list_group_drives(
         self, group_id: str, params: dict | None = None
@@ -464,8 +450,7 @@ class MicrosoftGraphApiDrive(MicrosoftGraphApiBase):
             native_response.raise_for_status()
             return native_response.json()
         except Exception as e:
-            print(f"Operation failed: {type(e).__name__}")
-            return {"error": "Operation failed"}
+            return operation_failure(e)
 
     async def get_admin_sharepoint(self, params: dict | None = None) -> dict[str, Any]:
         """Get SharePoint admin settings."""
@@ -478,8 +463,7 @@ class MicrosoftGraphApiDrive(MicrosoftGraphApiBase):
             native_response.raise_for_status()
             return native_response.json()
         except Exception as e:
-            print(f"Operation failed: {type(e).__name__}")
-            return {"error": "Operation failed"}
+            return operation_failure(e)
 
     # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
     @http_verb("PATCH")
@@ -501,8 +485,7 @@ class MicrosoftGraphApiDrive(MicrosoftGraphApiBase):
             native_response.raise_for_status()
             return native_response.json()
         except Exception as e:
-            print(f"Operation failed: {type(e).__name__}")
-            return {"error": "Operation failed"}
+            return operation_failure(e)
 
     async def get_sharepoint_activity_report(
         self, period: str = "D7", params: dict | None = None
@@ -522,8 +505,7 @@ class MicrosoftGraphApiDrive(MicrosoftGraphApiBase):
             native_response.raise_for_status()
             return {"content": native_response.text}
         except Exception as e:
-            print(f"Operation failed: {type(e).__name__}")
-            return {"error": "Operation failed"}
+            return operation_failure(e)
 
     async def get_onedrive_usage_report(
         self, period: str = "D7", params: dict | None = None
@@ -541,8 +523,7 @@ class MicrosoftGraphApiDrive(MicrosoftGraphApiBase):
             native_response.raise_for_status()
             return {"content": native_response.text}
         except Exception as e:
-            print(f"Operation failed: {type(e).__name__}")
-            return {"error": "Operation failed"}
+            return operation_failure(e)
 
     async def list_permission_grant_policies(
         self, params: dict | None = None
@@ -559,8 +540,7 @@ class MicrosoftGraphApiDrive(MicrosoftGraphApiBase):
             native_response.raise_for_status()
             return native_response.json()
         except Exception as e:
-            print(f"Operation failed: {type(e).__name__}")
-            return {"error": "Operation failed"}
+            return operation_failure(e)
 
     async def list_print_shares(self, params: dict | None = None) -> dict[str, Any]:
         """List print shares."""
@@ -573,8 +553,7 @@ class MicrosoftGraphApiDrive(MicrosoftGraphApiBase):
             native_response.raise_for_status()
             return native_response.json()
         except Exception as e:
-            print(f"Operation failed: {type(e).__name__}")
-            return {"error": "Operation failed"}
+            return operation_failure(e)
 
     async def list_file_storage_containers(
         self, params: dict | None = None
@@ -591,8 +570,7 @@ class MicrosoftGraphApiDrive(MicrosoftGraphApiBase):
             native_response.raise_for_status()
             return native_response.json()
         except Exception as e:
-            print(f"Operation failed: {type(e).__name__}")
-            return {"error": "Operation failed"}
+            return operation_failure(e)
 
     async def get_file_storage_container(
         self, container_id: str, params: dict | None = None
@@ -612,8 +590,7 @@ class MicrosoftGraphApiDrive(MicrosoftGraphApiBase):
             native_response.raise_for_status()
             return native_response.json()
         except Exception as e:
-            print(f"Operation failed: {type(e).__name__}")
-            return {"error": "Operation failed"}
+            return operation_failure(e)
 
     # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
     @http_verb("POST")
@@ -634,8 +611,7 @@ class MicrosoftGraphApiDrive(MicrosoftGraphApiBase):
             native_response.raise_for_status()
             return native_response.json()
         except Exception as e:
-            print(f"Operation failed: {type(e).__name__}")
-            return {"error": "Operation failed"}
+            return operation_failure(e)
 
     async def get_site_drive_by_id(
         self, site_id: str, drive_id: str, params: dict | None = None
@@ -655,8 +631,7 @@ class MicrosoftGraphApiDrive(MicrosoftGraphApiBase):
             native_response.raise_for_status()
             return native_response.json()
         except Exception as e:
-            print(f"Operation failed: {type(e).__name__}")
-            return {"error": "Operation failed"}
+            return operation_failure(e)
 
     async def get_site_item(
         self, site_id: str, baseItem_id: str, params: dict | None = None
@@ -677,8 +652,7 @@ class MicrosoftGraphApiDrive(MicrosoftGraphApiBase):
             native_response.raise_for_status()
             return native_response.json()
         except Exception as e:
-            print(f"Operation failed: {type(e).__name__}")
-            return {"error": "Operation failed"}
+            return operation_failure(e)
 
     async def list_site_items(
         self, site_id: str, params: dict | None = None
@@ -696,5 +670,4 @@ class MicrosoftGraphApiDrive(MicrosoftGraphApiBase):
             native_response.raise_for_status()
             return native_response.json()
         except Exception as e:
-            print(f"Operation failed: {type(e).__name__}")
-            return {"error": "Operation failed"}
+            return operation_failure(e)

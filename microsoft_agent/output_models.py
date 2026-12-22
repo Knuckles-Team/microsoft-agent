@@ -19,6 +19,7 @@ from urllib.parse import urlsplit
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from microsoft_agent.api._graph_errors import graph_error_facts
 from microsoft_agent.intune_service import ActionCapability
 
 __all__ = [
@@ -40,7 +41,10 @@ class GraphReadError(RuntimeError):
     """A modelled Graph read failed; the message carries no upstream content."""
 
     def __init__(self, operation: str, cause: Exception) -> None:
-        super().__init__(f"{operation} failed: {type(cause).__name__}")
+        facts = [f"{k} {v}" for k, v in graph_error_facts(cause).items()]
+        super().__init__(
+            f"{operation} failed: {', '.join(facts) or type(cause).__name__}"
+        )
 
 
 class _GraphRecord(BaseModel):
