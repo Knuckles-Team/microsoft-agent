@@ -184,6 +184,28 @@ def closed_schema(model: type[BaseModel], *, page: bool) -> dict[str, Any]:
     return model.model_json_schema(mode="serialization")
 
 
+#: Field names from which the SDK recognises a record.
+_RECORD_KEYS = frozenset({"id", "key", "name", "number", "slug", "uuid"})
+
+
+def tool_only_schema(schema: dict[str, Any]) -> dict[str, Any]:
+    """The same schema, not offered to the graph as a data resource.
+
+    The SDK turns every read whose schema describes keyed records into a data
+    resource, and refuses the connector pack when no ontology class matches.
+    A closed reply is for the caller; publishing its records to the graph is a
+    separate decision. ``allOf`` with one member means the same to a client and
+    keeps the read out of that derivation.
+    """
+    properties = {
+        name: {"allOf": [value]}
+        if value.get("type") == "array" or name in _RECORD_KEYS or name.endswith("_id")
+        else value
+        for name, value in schema["properties"].items()
+    }
+    return {**schema, "properties": properties}
+
+
 def align_served_effects(server: Any, *, all_groups: bool = True) -> None:
     """Hold the served surface to the declared effects and close the Graph reads.
 
@@ -227,7 +249,7 @@ def align_served_effects(server: Any, *, all_groups: bool = True) -> None:
             destructive_operation(component.fn)
         if tool in CLOSED_GRAPH_READS:
             model, page = CLOSED_GRAPH_READS[tool]
-            component.output_schema = closed_schema(model, page=page)
+            component.output_schema = tool_only_schema(closed_schema(model, page=page))
 
 
 declare_write_verbs()

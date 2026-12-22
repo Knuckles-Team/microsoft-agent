@@ -25,7 +25,9 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 from _served import served_tools as _served_tools
+from fastmcp import Client
 from mcp.shared.exceptions import MCPError
+from scion_sdk.connector import build_server
 from scion_sdk.mcp.destructive import is_declared_destructive
 
 from microsoft_agent.api_client import MicrosoftGraphApi
@@ -487,7 +489,6 @@ def _owner_for(tool: str, methods: dict[str, Any], privates: dict[str, Any]) -> 
 
 def _served_functions() -> dict[str, Any]:
     """The function behind each served tool, by tool name."""
-    from scion_sdk.connector import build_server
 
     server = build_server("microsoft_agent", command_args=[])[1]
     return {
@@ -562,7 +563,8 @@ def test_configuration_reads_serve_closed_named_models() -> None:
         schema = served[name].output_schema
         if name.startswith("microsoft_list_"):
             assert schema["additionalProperties"] is False, name
-            record = schema["properties"]["value"]["items"]
+            (value,) = schema["properties"]["value"]["allOf"]
+            record = value["items"]
         else:
             record = schema
         assert frozenset(record["properties"]) == expected_fields, name
@@ -699,8 +701,6 @@ async def test_modeled_tools_drop_upstream_secret_like_fields(
 
 def _call(tool: str, arguments: dict[str, Any]) -> Any:
     """One call through the served connector, from a client that cannot confirm."""
-    from fastmcp import Client
-    from scion_sdk.connector import build_server
 
     async def run() -> Any:
         server = build_server("microsoft_agent", command_args=[])[1]
@@ -855,3 +855,19 @@ def test_a_disabled_tool_group_still_builds_the_server(monkeypatch) -> None:
             align_served_effects(server, all_groups=False)
     finally:
         get_settings.cache_clear()
+
+
+# spec: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
+def test_every_data_resource_has_an_ontology_class():
+    """A resource without a class would make the connector pack unbuildable."""
+
+    async def read():
+        server = build_server("microsoft_agent", command_args=[])[1]
+        async with Client(server) as client:
+            return await client.read_resource("connector://resources")
+
+    document = json.loads(asyncio.run(read())[0].text)
+    unmapped = [
+        item["name"] for item in document["descriptors"] if not item["ontology_class"]
+    ]
+    assert unmapped == []
