@@ -13,24 +13,23 @@ Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
 
 from __future__ import annotations
 
+import asyncio
 import importlib
 import inspect
 import json
 import pkgutil
 import secrets
+from datetime import UTC, datetime, timedelta
 from typing import Any
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 from _served import served_tools as _served_tools
+from mcp.shared.exceptions import MCPError
 from scion_sdk.mcp.destructive import is_declared_destructive
 
 from microsoft_agent.api_client import MicrosoftGraphApi
-from microsoft_agent.output_models import (
-    DEVICE_CONFIGURATION_ALLOWLIST,
-    DOMAIN_DNS_RECORD_ALLOWLIST,
-    LEARNING_PROVIDER_ALLOWLIST,
-)
+from microsoft_agent.settings import get_settings
 
 ROW = "CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005"
 
@@ -43,13 +42,13 @@ TOOL_EFFECTS: dict[str, tuple[bool, bool | None]] = {
     "delete_powerpoint_slide_in_office": (False, True),
     "generate_and_upload_powerpoint_presentation": (False, True),
     "generate_and_upload_word_document": (False, True),
-    "generate_powerpoint_presentation": (True, False),
-    "generate_word_document": (True, False),
+    "generate_powerpoint_presentation": (False, True),
+    "generate_word_document": (False, True),
     "get_document_capabilities": (True, None),
     "get_intune_configuration": (True, None),
     "get_intune_managed_device": (True, None),
     "get_office_command_result": (True, None),
-    "get_power_automate_desktop_flow_outputs": (True, None),
+    "get_power_automate_desktop_flow_outputs": (False, True),
     "get_power_automate_desktop_flow_run": (False, True),
     "get_power_automate_desktop_flow_schema": (True, None),
     "get_power_automate_flow": (True, None),
@@ -58,7 +57,7 @@ TOOL_EFFECTS: dict[str, tuple[bool, bool | None]] = {
     "get_windows_companion_configuration": (True, None),
     "get_windows_device_health": (True, None),
     "get_word_selection_from_office": (True, None),
-    "insert_powerpoint_text_box_in_office": (True, False),
+    "insert_powerpoint_text_box_in_office": (False, True),
     "list_intune_detected_apps": (True, None),
     "list_intune_managed_devices": (True, None),
     "list_microsoft_ingestion_projection": (True, None),
@@ -337,11 +336,11 @@ TOOL_EFFECTS: dict[str, tuple[bool, bool | None]] = {
     "microsoft_verify_login": (False, True),
     "microsoft_wipe_managed_device": (False, True),
     "reboot_intune_device": (False, True),
-    "remote_lock_intune_device": (True, False),
-    "replace_word_placeholders_in_office": (True, False),
+    "remote_lock_intune_device": (False, True),
+    "replace_word_placeholders_in_office": (False, True),
     "run_power_automate_desktop_flow": (False, True),
     "run_power_automate_flow": (False, True),
-    "scan_intune_device_with_defender": (True, False),
+    "scan_intune_device_with_defender": (False, True),
     "shut_down_intune_device": (False, True),
     "submit_windows_action": (False, True),
     "sync_intune_device": (False, True),
@@ -349,10 +348,8 @@ TOOL_EFFECTS: dict[str, tuple[bool, bool | None]] = {
 }
 
 #: The configuration and credential-capable reads and the exact top-level
-#: fields their closed named output models serve. The four Graph reads serve
-#: FastMCP's closed list envelope (one fixed ``result`` field); their record
-#: fields are the allowlist picks, asserted against the pick constants and
-#: exercised in the drop test below.
+#: fields their closed named output models serve. The Graph list reads serve
+#: a closed page of records; the record fields are listed below.
 CLOSED_READ_MODELS: dict[str, frozenset[str]] = {
     "get_intune_configuration": frozenset(
         {
@@ -377,10 +374,12 @@ CLOSED_READ_MODELS: dict[str, frozenset[str]] = {
     "get_windows_companion_configuration": frozenset(
         {"configured", "connection_mode", "devices"}
     ),
-    "microsoft_get_learning_provider": frozenset({"result"}),
-    "microsoft_list_device_configurations": frozenset({"result"}),
-    "microsoft_list_domain_service_configuration_records": frozenset({"result"}),
-    "microsoft_list_learning_providers": frozenset({"result"}),
+    "microsoft_list_device_configurations": frozenset({"value", "truncated"}),
+    "microsoft_list_domain_service_configuration_records": frozenset(
+        {"value", "truncated"}
+    ),
+    "microsoft_list_learning_providers": frozenset({"value", "truncated"}),
+    "microsoft_list_subscriptions": frozenset({"value", "truncated"}),
 }
 
 #: The record fields each Graph configuration read's allowlist pick serves.
@@ -391,6 +390,7 @@ PICKED_RECORD_FIELDS: dict[str, frozenset[str]] = {
     "microsoft_list_device_configurations": frozenset(
         {
             "id",
+            "kind",
             "display_name",
             "description",
             "version",
@@ -399,10 +399,51 @@ PICKED_RECORD_FIELDS: dict[str, frozenset[str]] = {
         }
     ),
     "microsoft_list_domain_service_configuration_records": frozenset(
-        {"id", "label", "record_type", "supported_service", "ttl", "is_optional"}
+        {
+            "id",
+            "label",
+            "record_type",
+            "supported_service",
+            "ttl",
+            "is_optional",
+            "canonical_name",
+            "mail_exchange",
+            "preference",
+            "text",
+            "name_target",
+            "port",
+            "priority",
+            "protocol",
+            "service",
+            "weight",
+        }
     ),
     "microsoft_list_learning_providers": frozenset(
         {"id", "display_name", "is_course_activity_sync_enabled", "login_web_url"}
+    ),
+    "microsoft_get_subscription": frozenset(
+        {
+            "id",
+            "resource",
+            "change_type",
+            "expiration_date_time",
+            "application_id",
+            "creator_id",
+            "include_resource_data",
+            "notification_host",
+        }
+    ),
+    "microsoft_list_subscriptions": frozenset(
+        {
+            "id",
+            "resource",
+            "change_type",
+            "expiration_date_time",
+            "application_id",
+            "creator_id",
+            "include_resource_data",
+            "notification_host",
+        }
     ),
 }
 
@@ -444,6 +485,18 @@ def _owner_for(tool: str, methods: dict[str, Any], privates: dict[str, Any]) -> 
     return privates[pm] if pm is not None else None
 
 
+def _served_functions() -> dict[str, Any]:
+    """The function behind each served tool, by tool name."""
+    from scion_sdk.connector import build_server
+
+    server = build_server("microsoft_agent", command_args=[])[1]
+    return {
+        component.name: component.fn
+        for key, component in server.local_provider._components.items()
+        if key.startswith("tool:")
+    }
+
+
 def _native_response(payload: Any) -> MagicMock:
     """A fake kiota native response carrying one upstream body."""
     response = MagicMock()
@@ -462,6 +515,7 @@ def test_every_served_tool_declares_its_effect() -> None:
     assert not undeclared, f"served tools with no declared effect: {undeclared}"
     assert not stale, f"declared tools that are not served: {stale}"
     methods, privates = _api_method_tables()
+    functions = _served_functions()
     for name, tool in sorted(served.items()):
         read_only, destructive = TOOL_EFFECTS[name]
         annotations = tool.annotations
@@ -470,7 +524,10 @@ def test_every_served_tool_declares_its_effect() -> None:
             read_only,
             destructive,
         ), name
-        if destructive is not True or not name.startswith("microsoft_"):
+        if destructive is not True:
+            continue
+        if not name.startswith("microsoft_"):
+            assert is_declared_destructive(functions[name]), name
             continue
         owner = _owner_for(name, methods, privates)
         assert owner is not None, f"{name} resolves to no Api method"
@@ -500,24 +557,16 @@ def test_configuration_reads_serve_closed_named_models() -> None:
                 name,
                 field,
             )
-    # The four Graph reads' record fields are their allowlist picks, and the
-    # single-provider read picks with the same allowlist as the list read.
-    assert (
-        frozenset(LEARNING_PROVIDER_ALLOWLIST.values())
-        == (PICKED_RECORD_FIELDS["microsoft_list_learning_providers"])
-    )
-    assert (
-        frozenset(DEVICE_CONFIGURATION_ALLOWLIST.values())
-        == (PICKED_RECORD_FIELDS["microsoft_list_device_configurations"])
-    )
-    assert (
-        frozenset(DOMAIN_DNS_RECORD_ALLOWLIST.values())
-        == (PICKED_RECORD_FIELDS["microsoft_list_domain_service_configuration_records"])
-    )
-    assert (
-        PICKED_RECORD_FIELDS["microsoft_get_learning_provider"]
-        == PICKED_RECORD_FIELDS["microsoft_list_learning_providers"]
-    )
+    # Each Graph read serves its record model as the item schema, closed too.
+    for name, expected_fields in sorted(PICKED_RECORD_FIELDS.items()):
+        schema = served[name].output_schema
+        if name.startswith("microsoft_list_"):
+            assert schema["additionalProperties"] is False, name
+            record = schema["properties"]["value"]["items"]
+        else:
+            record = schema
+        assert frozenset(record["properties"]) == expected_fields, name
+        assert record["additionalProperties"] is False, name
     for fields in PICKED_RECORD_FIELDS.values():
         for field in sorted(fields):
             assert not any(word in field for word in FORBIDDEN_FIELD_WORDS), field
@@ -565,7 +614,8 @@ async def test_modeled_tools_drop_upstream_secret_like_fields(
             "id": "config-1",
             "displayName": "Baseline configuration",
             "description": "A baseline device configuration.",
-            "version": "1.0",
+            "@odata.type": "#microsoft.graph.windows10GeneralConfiguration",
+            "version": 3,
             "createdDateTime": "2026-01-01T00:00:00Z",
             "lastModifiedDateTime": "2026-01-02T00:00:00Z",
             "settingCount": 42,
@@ -579,7 +629,8 @@ async def test_modeled_tools_drop_upstream_secret_like_fields(
         dns_record = {
             "id": "record-1",
             "label": "@",
-            "recordType": "TXT",
+            "recordType": "Txt",
+            "text": "v=spf1 include:spf.example.test -all",
             "supportedService": "email",
             "ttl": 3600,
             "isOptional": False,
@@ -590,6 +641,29 @@ async def test_modeled_tools_drop_upstream_secret_like_fields(
             return_value=_native_response({"value": [dns_record]})
         )
         records = await api.list_domain_service_configuration_records("example.test")
+
+        subscription = {
+            "id": "subscription-1",
+            "resource": "me/messages",
+            "changeType": "created",
+            "clientState": minted["secret"],
+            "notificationUrl": f"https://hook.example.test/in?code={minted['token']}",
+            "expirationDateTime": "2026-01-02T00:00:00Z",
+            **minted,
+        }
+        api.client.subscriptions.get = AsyncMock(
+            return_value=_native_response(
+                {
+                    "value": [subscription],
+                    "@odata.nextLink": f"https://graph.example.test/?t={minted['token']}",
+                }
+            )
+        )
+        api.client.subscriptions.by_subscription_id.return_value.get = AsyncMock(
+            return_value=_native_response(subscription)
+        )
+        subscriptions = await api.list_subscriptions()
+        one_subscription = await api.get_subscription("subscription-1")
 
     expected = [
         (providers, PICKED_RECORD_FIELDS["microsoft_list_learning_providers"]),
@@ -602,16 +676,182 @@ async def test_modeled_tools_drop_upstream_secret_like_fields(
             records,
             PICKED_RECORD_FIELDS["microsoft_list_domain_service_configuration_records"],
         ),
+        (subscriptions, PICKED_RECORD_FIELDS["microsoft_list_subscriptions"]),
+        (one_subscription, PICKED_RECORD_FIELDS["microsoft_get_subscription"]),
     ]
     for result, fields in expected:
-        assert isinstance(result, list), result
-        for item in result:
+        records_of = result["value"] if "value" in result else [result]
+        assert records_of, result
+        for item in records_of:
             assert set(item) == set(fields), item
         dumped = json.dumps(result)
         for value in minted.values():
             assert value not in dumped
     # The allowed fields really are picked out of the upstream body.
-    assert providers[0]["display_name"] == "Example Learning"
-    assert one_provider[0]["id"] == "provider-1"
-    assert configurations[0]["display_name"] == "Baseline configuration"
-    assert records[0]["record_type"] == "TXT"
+    assert providers["value"][0]["display_name"] == "Example Learning"
+    assert one_provider["id"] == "provider-1"
+    assert configurations["value"][0]["display_name"] == "Baseline configuration"
+    assert records["value"][0]["text"] == "v=spf1 include:spf.example.test -all"
+    assert subscriptions["value"][0]["notification_host"] == "hook.example.test"
+    assert subscriptions["truncated"] is True
+    assert providers["truncated"] is False
+
+
+def _call(tool: str, arguments: dict[str, Any]) -> Any:
+    """One call through the served connector, from a client that cannot confirm."""
+    from fastmcp import Client
+    from scion_sdk.connector import build_server
+
+    async def run() -> Any:
+        server = build_server("microsoft_agent", command_args=[])[1]
+        async with Client(server) as caller:
+            return await caller.call_tool(tool, arguments, raise_on_error=False)
+
+    return asyncio.run(run())
+
+
+def _evidence(action: str) -> dict[str, Any]:
+    now = datetime.now(UTC)
+    return {
+        "confirmation_id": _ID,
+        "device_id": _ID,
+        "action": action,
+        "approved": True,
+        "confirmed_by": "operator",
+        "reason": "requested in a test",
+        "confirmed_at": now.isoformat(),
+        "expires_at": (now + timedelta(minutes=5)).isoformat(),
+        "idempotency_key": _ID,
+        "correlation_id": _ID,
+    }
+
+
+_ID = "00000000-0000-4000-8000-000000000000"
+#: The tools that change a device or an open document, or return free-form
+#: values, each with a complete valid call that carries no confirmation.
+UNCONFIRMED_CALLS: dict[str, dict[str, Any]] = {
+    "generate_powerpoint_presentation": {
+        "request": {"artifact": {"delivery": "file", "output_path": "deck.pptx"}}
+    },
+    "generate_word_document": {
+        "request": {"artifact": {"delivery": "file", "output_path": "note.docx"}}
+    },
+    "get_power_automate_desktop_flow_outputs": {"flow_session_id": _ID},
+    "insert_powerpoint_text_box_in_office": {
+        "session_id": _ID,
+        "slide_number": 1,
+        "text": "text",
+        "left": 0,
+        "top": 0,
+        "width": 10,
+        "height": 10,
+    },
+    "remote_lock_intune_device": {
+        "device_id": _ID,
+        "confirmation": _evidence("remoteLock"),
+    },
+    "replace_word_placeholders_in_office": {
+        "session_id": _ID,
+        "placeholder": "name",
+        "replacement": "value",
+    },
+    "scan_intune_device_with_defender": {
+        "device_id": _ID,
+        "quick_scan": True,
+        "confirmation": _evidence("windowsDefenderScan"),
+    },
+}
+
+
+# spec: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
+@pytest.mark.spec(ROW)
+@pytest.mark.parametrize("tool", sorted(UNCONFIRMED_CALLS))
+def test_an_unconfirmed_write_changes_nothing(tool, monkeypatch) -> None:
+    """Without a confirmation the call is refused before any backend is reached."""
+    reached: list[str] = []
+    for backend in ("_document_service", "_power_platform_client", "_intune_service"):
+        monkeypatch.setattr(
+            f"microsoft_agent.integration_tools.{backend}",
+            lambda backend=backend: reached.append(backend),
+        )
+
+    async def dispatch(*_args: Any, **_kwargs: Any) -> dict[str, Any]:
+        reached.append("office")
+        return {}
+
+    monkeypatch.setattr("microsoft_agent.office_bridge._dispatch_and_wait", dispatch)
+    monkeypatch.setenv("MICROSOFT_ALLOW_WRITES", "true")
+    get_settings.cache_clear()
+    try:
+        with pytest.raises(MCPError, match="approval_required"):
+            _call(tool, UNCONFIRMED_CALLS[tool])
+    finally:
+        get_settings.cache_clear()
+    assert reached == []
+
+
+# spec: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
+@pytest.mark.spec(ROW)
+@pytest.mark.parametrize("fails", [False, True])
+def test_a_modeled_read_replies_in_its_schema_or_fails(
+    fails, mock_auth_manager, monkeypatch
+) -> None:
+    """The served reply matches the closed schema; a failed read is an error."""
+    mock_auth_manager.get_token.return_value = "test_token"
+    mock_auth_manager.get_current_account.return_value = {"username": "tester"}
+    with (
+        patch("microsoft_agent.api.api_client_base.GraphServiceClient"),
+        patch("microsoft_agent.api.api_client_base.AuthManagerCredential"),
+    ):
+        api = MicrosoftGraphApi(mock_auth_manager)
+    api.close = AsyncMock()
+    body = {"error": {"code": "Forbidden"}} if fails else {"value": [{"id": "s-1"}]}
+    api.client.subscriptions.get = AsyncMock(return_value=_native_response(body))
+    monkeypatch.setattr("microsoft_agent.auth.get_client", AsyncMock(return_value=api))
+    result = _call("microsoft_list_subscriptions", {})
+    assert result.is_error is fails, result
+    if not fails:
+        (record,) = result.structured_content["value"]
+        assert set(record) == PICKED_RECORD_FIELDS["microsoft_list_subscriptions"]
+    api.close.assert_awaited_once_with()
+
+
+# spec: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
+@pytest.mark.spec(ROW)
+def test_every_hand_written_destructive_tool_asks_for_confirmation() -> None:
+    """A hand-written tool is confirmable exactly when it is served destructive."""
+    for tool in _served_tools():
+        if tool.name.startswith("microsoft_"):
+            continue
+        confirmable = "confirm" in tool.input_schema["properties"]
+        assert confirmable is (TOOL_EFFECTS[tool.name][1] is True), tool.name
+
+
+# spec: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
+@pytest.mark.spec(ROW)
+def test_a_disabled_tool_group_still_builds_the_server(monkeypatch) -> None:
+    """A deployment without one group serves the others, and drift still fails."""
+    from fastmcp import FastMCP
+
+    from microsoft_agent.mcp_server import register_extra_surface
+    from microsoft_agent.tool_effects import align_served_effects
+
+    monkeypatch.setenv("MICROSOFT_ENABLED_TOOL_GROUPS", "documents,intune")
+    get_settings.cache_clear()
+    try:
+        server = FastMCP("groups")
+        register_extra_surface(server)
+        names = {tool.name for tool in asyncio.run(server.list_tools())}
+        assert "sync_intune_device" in names
+        assert "run_power_automate_flow" not in names
+        with pytest.raises(RuntimeError, match="is not served"):
+            align_served_effects(server)
+
+        @server.tool(annotations={"readOnlyHint": True})
+        def undeclared_tool() -> str:
+            return ""
+
+        with pytest.raises(RuntimeError, match="undeclared_tool declares no effect"):
+            align_served_effects(server, all_groups=False)
+    finally:
+        get_settings.cache_clear()

@@ -249,6 +249,24 @@ def clear_integration_client_caches() -> None:
         ) from failures[0]
 
 
+async def _guard_file_delivery(
+    ctx: Context | None, operation: str, artifact: ArtifactOptions, confirm: bool
+) -> Any | None:
+    """Ask before a generated document is written to the artifact root.
+
+    In-memory delivery changes nothing, so it needs no confirmation.
+    """
+
+    if artifact.delivery is not ArtifactDelivery.FILE:
+        return None
+    return await guard_destructive(
+        ctx,
+        operation,
+        {"output_path": str(artifact.output_path), "overwrite": artifact.overwrite},
+        confirm=confirm is True,
+    )
+
+
 def register_document_tools(mcp: FastMCP) -> None:
     """Register safe Word and PowerPoint generation and upload tools."""
 
@@ -282,11 +300,20 @@ def register_document_tools(mcp: FastMCP) -> None:
             "tables, metadata, or a template confined to the configured root."
         ),
         tags={"documents", "word"},
-        annotations={"readOnlyHint": True, "destructiveHint": False},
+        annotations={"readOnlyHint": False, "destructiveHint": True},
     )
-    async def create_word_document(request: WordDocumentRequest) -> dict[str, Any]:
+    async def create_word_document(
+        request: WordDocumentRequest,
+        confirm: bool = False,
+        ctx: Context | None = None,
+    ) -> dict[str, Any]:
         """Generate a Word document and return bytes, base64, or a confined file."""
 
+        refused = await _guard_file_delivery(
+            ctx, "generate_word_document", request.artifact, confirm
+        )
+        if refused is not None:
+            return refused
         artifact = await _document_service().generate_word_document(request)
         return artifact.model_dump(mode="json")
 
@@ -297,13 +324,20 @@ def register_document_tools(mcp: FastMCP) -> None:
             "slides, metadata, or a template confined to the configured root."
         ),
         tags={"documents", "powerpoint"},
-        annotations={"readOnlyHint": True, "destructiveHint": False},
+        annotations={"readOnlyHint": False, "destructiveHint": True},
     )
     async def create_powerpoint_presentation(
         request: PowerPointPresentationRequest,
+        confirm: bool = False,
+        ctx: Context | None = None,
     ) -> dict[str, Any]:
         """Generate a PowerPoint presentation and return its selected delivery."""
 
+        refused = await _guard_file_delivery(
+            ctx, "generate_powerpoint_presentation", request.artifact, confirm
+        )
+        if refused is not None:
+            return refused
         artifact = await _document_service().generate_powerpoint_presentation(request)
         return artifact.model_dump(mode="json")
 
@@ -695,15 +729,28 @@ def register_power_platform_tools(mcp: FastMCP) -> None:
 
     @mcp.tool(
         name="get_power_automate_desktop_flow_outputs",
-        description="Read outputs for a completed Power Automate desktop-flow run.",
+        description=(
+            "Read outputs for a completed Power Automate desktop-flow run. Outputs "
+            "are free-form and can hold credentials, so the call asks first."
+        ),
         tags={"power_platform", "power_automate", "desktop_flows"},
-        annotations={"readOnlyHint": True},
+        annotations={"readOnlyHint": False, "destructiveHint": True},
     )
     async def get_power_automate_desktop_flow_outputs(
         flow_session_id: UUID,
+        confirm: bool = False,
+        ctx: Context | None = None,
     ) -> dict[str, Any]:
-        """Read the documented outputs value for a desktop-flow session."""
+        """Read the outputs value; a flow author decides what it holds."""
 
+        refused = await guard_destructive(
+            ctx,
+            "get_power_automate_desktop_flow_outputs",
+            {"flow_session_id": str(flow_session_id)},
+            confirm=confirm is True,
+        )
+        if refused is not None:
+            return refused
         return await _power_platform_client().get_desktop_flow_outputs(flow_session_id)
 
     @mcp.tool(
@@ -1004,13 +1051,24 @@ def register_intune_tools(mcp: FastMCP) -> None:
             "confirmation bound to that device and action."
         ),
         tags={"intune", "devices"},
-        annotations={"readOnlyHint": True, "destructiveHint": False},
+        annotations={"readOnlyHint": False, "destructiveHint": True},
     )
     async def remote_lock_intune_device(
-        device_id: UUID, confirmation: IntuneConfirmationEvidence
+        device_id: UUID,
+        confirmation: IntuneConfirmationEvidence,
+        confirm: bool = False,
+        ctx: Context | None = None,
     ) -> dict[str, Any]:
         """Submit a confirmed remoteLock action through Graph v1.0."""
 
+        refused = await guard_destructive(
+            ctx,
+            "remote_lock_intune_device",
+            {"device_id": str(device_id)},
+            confirm=confirm is True,
+        )
+        if refused is not None:
+            return refused
         result = await _intune_service().remote_lock(
             device_id, confirmation=confirmation
         )
@@ -1051,15 +1109,25 @@ def register_intune_tools(mcp: FastMCP) -> None:
             "Intune device with time-bound confirmation."
         ),
         tags={"intune", "devices", "security"},
-        annotations={"readOnlyHint": True, "destructiveHint": False},
+        annotations={"readOnlyHint": False, "destructiveHint": True},
     )
     async def scan_intune_device_with_defender(
         device_id: UUID,
         quick_scan: bool,
         confirmation: IntuneConfirmationEvidence,
+        confirm: bool = False,
+        ctx: Context | None = None,
     ) -> dict[str, Any]:
         """Submit a confirmed windowsDefenderScan action through Graph v1.0."""
 
+        refused = await guard_destructive(
+            ctx,
+            "scan_intune_device_with_defender",
+            {"device_id": str(device_id), "quick_scan": quick_scan},
+            confirm=confirm is True,
+        )
+        if refused is not None:
+            return refused
         result = await _intune_service().windows_defender_scan(
             device_id,
             quick_scan=quick_scan,

@@ -35,13 +35,23 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import Any, TypeVar
 
+from pydantic import BaseModel, ConfigDict, create_model
 from scion_sdk.mcp.destructive import destructive_operation
 
+from microsoft_agent.output_models import (
+    DeviceConfiguration,
+    DomainDnsRecord,
+    LearningProvider,
+    Subscription,
+)
+
 __all__ = [
+    "CLOSED_GRAPH_READS",
     "HAND_WRITTEN_EFFECTS",
     "HTTP_VERBS",
     "WRITE_VERBS",
     "align_served_effects",
+    "closed_schema",
     "declare_write_verbs",
     "http_verb",
 ]
@@ -102,7 +112,7 @@ def declare_write_verbs() -> None:
 #: :func:`align_served_effects` refuses the contradictory pair on every
 #: served tool.
 HAND_WRITTEN_EFFECTS: dict[str, tuple[bool, bool | None]] = {
-    # Writes: served destructive, confirmed at call time.
+    # Writes and the free-form value reads: served destructive, confirmed at call time.
     "activate_power_automate_flow": (False, True),
     "add_powerpoint_slide_in_office": (False, True),
     "cancel_power_automate_desktop_flow_run": (False, True),
@@ -111,29 +121,28 @@ HAND_WRITTEN_EFFECTS: dict[str, tuple[bool, bool | None]] = {
     "delete_powerpoint_slide_in_office": (False, True),
     "generate_and_upload_powerpoint_presentation": (False, True),
     "generate_and_upload_word_document": (False, True),
+    "generate_powerpoint_presentation": (False, True),
+    "generate_word_document": (False, True),
+    "get_power_automate_desktop_flow_outputs": (False, True),
     "get_power_automate_desktop_flow_run": (False, True),
+    "insert_powerpoint_text_box_in_office": (False, True),
     "login_power_platform": (False, True),
     "login_windows_companion": (False, True),
     "reboot_intune_device": (False, True),
+    "remote_lock_intune_device": (False, True),
+    "replace_word_placeholders_in_office": (False, True),
     "run_power_automate_desktop_flow": (False, True),
     "run_power_automate_flow": (False, True),
+    "scan_intune_device_with_defender": (False, True),
     "shut_down_intune_device": (False, True),
     "submit_windows_action": (False, True),
     "sync_intune_device": (False, True),
     "write_word_selection_in_office": (False, True),
-    # Reads that state the destructive hint explicitly as False.
-    "generate_powerpoint_presentation": (True, False),
-    "generate_word_document": (True, False),
-    "insert_powerpoint_text_box_in_office": (True, False),
-    "remote_lock_intune_device": (True, False),
-    "replace_word_placeholders_in_office": (True, False),
-    "scan_intune_device_with_defender": (True, False),
-    # Reads whose decorator sets only the read-only hint.
+    # Reads.
     "get_document_capabilities": (True, None),
     "get_intune_configuration": (True, None),
     "get_intune_managed_device": (True, None),
     "get_office_command_result": (True, None),
-    "get_power_automate_desktop_flow_outputs": (True, None),
     "get_power_automate_desktop_flow_schema": (True, None),
     "get_power_automate_flow": (True, None),
     "get_power_platform_configuration": (True, None),
@@ -150,48 +159,75 @@ HAND_WRITTEN_EFFECTS: dict[str, tuple[bool, bool | None]] = {
     "list_powerpoint_slides_in_office": (True, None),
 }
 
+#: The Graph reads served as closed models: the record model, and whether the
+#: reply is one record or a page of them. The SDK derives an open schema from
+#: the method's return hint; :func:`align_served_effects` replaces it.
+CLOSED_GRAPH_READS: dict[str, tuple[type[BaseModel], bool]] = {
+    "microsoft_get_learning_provider": (LearningProvider, False),
+    "microsoft_get_subscription": (Subscription, False),
+    "microsoft_list_device_configurations": (DeviceConfiguration, True),
+    "microsoft_list_domain_service_configuration_records": (DomainDnsRecord, True),
+    "microsoft_list_learning_providers": (LearningProvider, True),
+    "microsoft_list_subscriptions": (Subscription, True),
+}
 
-def align_served_effects(server: Any) -> None:
-    """Align the served annotations with the declared effects.
+
+def closed_schema(model: type[BaseModel], *, page: bool) -> dict[str, Any]:
+    """The served schema of a record or a page of records, closed at every level."""
+    if page:
+        model = create_model(
+            f"{model.__name__}Page",
+            __config__=ConfigDict(extra="forbid"),
+            value=(list[model], ...),
+            truncated=(bool, ...),
+        )
+    return model.model_json_schema(mode="serialization")
+
+
+def align_served_effects(server: Any, *, all_groups: bool = True) -> None:
+    """Hold the served surface to the declared effects and close the Graph reads.
 
     Runs at the end of ``register_extra_surface``, after every tool is
     registered, on both serve paths (the declared connector and the
-    stand-alone server). Every tool in :data:`HAND_WRITTEN_EFFECTS` must be
-    served with exactly the table's annotation pair, and no served tool may
-    carry the contradictory ``read_only_hint=True`` with
-    ``destructive_hint=True`` pair. Anything else is an error at
-    registration, so the served surface can never drift from the declared
-    effects silently.
+    stand-alone server). A hand-written tool that is not in
+    :data:`HAND_WRITTEN_EFFECTS`, or that is served with another annotation
+    pair, is an error at registration, as is any tool served with the
+    contradictory ``read_only_hint=True`` and ``destructive_hint=True`` pair.
+    ``all_groups`` is false when the deployment disabled a tool group; only
+    then may a declared tool be absent.
     """
-    components = server.local_provider._components
-    served: dict[str, Any] = {}
-    for component in components.values():
-        name = getattr(component, "name", None)
-        if name is not None:
-            served[name] = getattr(component, "annotations", None)
-    for tool, expected in sorted(HAND_WRITTEN_EFFECTS.items()):
-        if tool not in served:
+    served = {
+        component.name: component
+        for key, component in server.local_provider._components.items()
+        if str(key).startswith("tool:")
+    }
+    if all_groups:
+        for tool in sorted(set(HAND_WRITTEN_EFFECTS) - set(served)):
             raise RuntimeError(f"aligned effect tool is not served: {tool}")
-        annotations = served[tool]
+    for tool, component in sorted(served.items()):
+        annotations = component.annotations
         actual = (
             (annotations.read_only_hint, annotations.destructive_hint)
             if annotations is not None
             else None
         )
-        if actual != expected:
+        if actual == (True, True):
+            raise RuntimeError(
+                f"tool {tool} serves the contradictory read-only and destructive pair"
+            )
+        expected = HAND_WRITTEN_EFFECTS.get(tool)
+        if expected is None and not tool.startswith("microsoft_"):
+            raise RuntimeError(f"hand-written tool {tool} declares no effect")
+        if expected is not None and actual != expected:
             raise RuntimeError(
                 f"aligned effect tool {tool} serves {actual}, "
                 f"the table declares {expected}"
             )
-    for tool, annotations in sorted(served.items()):
-        if (
-            annotations is not None
-            and annotations.read_only_hint is True
-            and annotations.destructive_hint is True
-        ):
-            raise RuntimeError(
-                f"tool {tool} serves the contradictory read-only and destructive pair"
-            )
+        if expected is not None and expected[1] is True:
+            destructive_operation(component.fn)
+        if tool in CLOSED_GRAPH_READS:
+            model, page = CLOSED_GRAPH_READS[tool]
+            component.output_schema = closed_schema(model, page=page)
 
 
 declare_write_verbs()

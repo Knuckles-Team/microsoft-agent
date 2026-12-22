@@ -9,6 +9,7 @@ import logging
 import sys
 import time
 from collections.abc import AsyncGenerator, Callable, Sequence
+from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any
 
@@ -16,6 +17,7 @@ import keyring
 import msal
 from keyring.errors import KeyringError
 from scion_sdk.exceptions import AuthError, UnauthorizedError
+from scion_sdk.mcp.concurrency import invoke_client_method
 
 from microsoft_agent.settings import (
     AuthenticationMode,
@@ -683,3 +685,29 @@ async def get_client_dependency() -> AsyncGenerator[Any, None]:
         yield client
     finally:
         await client.close()
+
+
+class RequestScopedGraphClient:
+    """The Graph client the served tools call: one real client per operation.
+
+    The SDK calls its client factory once per tool call and has no teardown
+    step, so each operation opens and closes its own client here. Without
+    that, a factory with teardown would be handed to the tools unopened.
+    """
+
+    def __getattr__(self, name: str) -> Callable[..., Any]:
+        from microsoft_agent.api_client import MicrosoftGraphApi
+
+        if name.startswith("_") or not hasattr(MicrosoftGraphApi, name):
+            raise AttributeError(name)
+
+        async def call(*args: Any, **kwargs: Any) -> Any:
+            async with asynccontextmanager(get_client_dependency)() as client:
+                return await invoke_client_method(
+                    getattr(client, name), *args, **kwargs
+                )
+
+        return call
+
+    async def close(self) -> None:
+        """Nothing is held between operations."""

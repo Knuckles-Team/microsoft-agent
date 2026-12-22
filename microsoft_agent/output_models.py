@@ -4,134 +4,147 @@ CONCEPT:AU-ECO.mcp.fastmcp-middleware
 
 Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
 
-Every field set here is an allowlist. :func:`pick_record` copies only the
-allowlisted fields out of one upstream record — never by stripping a
-denylist — so a new upstream field cannot leak into a served response.
-
-The three hand-written configuration tools return the pydantic models below
-directly; FastMCP serves their closed schema (fixed fields, no
-``additionalProperties``). The four Graph configuration tools serve plain
-lists of picked records: the SDK serves only plain-JSON return hints as the
-output schema, and FastMCP serves a list result as a closed top-level object
-(one fixed ``result`` field), so the served schema is closed at the top
-level while :func:`collection_values` plus the per-type pick helpers keep
-every record closed at the field level.
+Every model is an allowlist: it names the fields that are served, so a new
+upstream field cannot leak. The hand-written configuration tools return their
+model directly. The Graph reads return lists of picked records, and
+``tool_effects.align_served_effects`` serves the record model as their schema.
+A failed Graph read raises :class:`GraphReadError`: an error object would not
+match the served schema.
 """
 
 from __future__ import annotations
 
-from collections.abc import Mapping
 from typing import Any
+from urllib.parse import urlsplit
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from microsoft_agent.intune_service import ActionCapability
 
 __all__ = [
-    "DEVICE_CONFIGURATION_ALLOWLIST",
-    "DOMAIN_DNS_RECORD_ALLOWLIST",
-    "LEARNING_PROVIDER_ALLOWLIST",
+    "DeviceConfiguration",
+    "DomainDnsRecord",
+    "GraphReadError",
     "IntuneConfiguration",
+    "LearningProvider",
     "PowerPlatformConfiguration",
+    "Subscription",
     "WindowsCompanionConfiguration",
     "WindowsCompanionDevice",
-    "collection_values",
-    "pick_device_configurations",
-    "pick_domain_service_configuration_records",
-    "pick_learning_provider",
-    "pick_learning_providers",
+    "pick_page",
     "pick_record",
 ]
 
 
-#: Viva Learning provider: the fields a consumer needs to identify and link
-#: the provider. Logo and catalog collections stay out of the served surface.
-#: Each allowlist maps the Graph wire field to the served model field.
-LEARNING_PROVIDER_ALLOWLIST: dict[str, str] = {
-    "id": "id",
-    "displayName": "display_name",
-    "isCourseActivitySyncEnabled": "is_course_activity_sync_enabled",
-    "loginWebUrl": "login_web_url",
-}
+class GraphReadError(RuntimeError):
+    """A modelled Graph read failed; the message carries no upstream content."""
 
-#: Device configuration (Intune): identity and versioning only.
-DEVICE_CONFIGURATION_ALLOWLIST: dict[str, str] = {
-    "id": "id",
-    "displayName": "display_name",
-    "description": "description",
-    "version": "version",
-    "createdDateTime": "created_date_time",
-    "lastModifiedDateTime": "last_modified_date_time",
-}
-
-#: Domain service configuration DNS record: the record's routing fields.
-DOMAIN_DNS_RECORD_ALLOWLIST: dict[str, str] = {
-    "id": "id",
-    "label": "label",
-    "recordType": "record_type",
-    "supportedService": "supported_service",
-    "ttl": "ttl",
-    "isOptional": "is_optional",
-}
+    def __init__(self, operation: str, cause: Exception) -> None:
+        super().__init__(f"{operation} failed: {type(cause).__name__}")
 
 
-def pick_record(
-    record: Mapping[str, Any], allowlist: Mapping[str, str]
-) -> dict[str, Any]:
-    """Copy only the allowlisted fields out of one upstream record."""
-    return {
-        model_field: record[wire_field]
-        for wire_field, model_field in allowlist.items()
-        if wire_field in record
-    }
+class _GraphRecord(BaseModel):
+    """One picked upstream record: the field aliases are the allowlist."""
+
+    model_config = ConfigDict(
+        extra="ignore",
+        frozen=True,
+        json_schema_extra={"additionalProperties": False},
+    )
 
 
-def collection_values(payload: Any) -> list[dict[str, Any]]:
-    """The record list inside a Graph collection envelope (or a bare list)."""
-    if isinstance(payload, dict):
-        values = payload.get("value")
-        if isinstance(values, list):
-            return [item for item in values if isinstance(item, dict)]
-        return []
-    if isinstance(payload, list):
-        return [item for item in payload if isinstance(item, dict)]
-    return []
+class LearningProvider(_GraphRecord):
+    """A Viva Learning provider: what a consumer needs to identify and link it."""
+
+    id: str
+    display_name: str | None = Field(None, validation_alias="displayName")
+    is_course_activity_sync_enabled: bool | None = Field(
+        None, validation_alias="isCourseActivitySyncEnabled"
+    )
+    login_web_url: str | None = Field(None, validation_alias="loginWebUrl")
 
 
-def pick_learning_providers(payload: Any) -> list[dict[str, Any]]:
-    """Every provider of the list response as one closed record each."""
-    return [
-        pick_record(item, LEARNING_PROVIDER_ALLOWLIST)
-        for item in collection_values(payload)
-    ]
+class DeviceConfiguration(_GraphRecord):
+    """An Intune device configuration: kind, identity and versioning.
 
-
-def pick_learning_provider(payload: Any) -> list[dict[str, Any]]:
-    """The one requested provider as a single closed record.
-
-    The served schema for a list result is FastMCP's closed top-level object
-    (one fixed ``result`` field), so the single record is served as a
-    one-record list.
+    The setting values stay out: a custom profile carries free-form values
+    that can hold keys.
     """
-    if isinstance(payload, dict):
-        return [pick_record(payload, LEARNING_PROVIDER_ALLOWLIST)]
-    return []
+
+    id: str
+    kind: str | None = Field(None, validation_alias="@odata.type")
+    display_name: str | None = Field(None, validation_alias="displayName")
+    description: str | None = None
+    version: int | None = None
+    created_date_time: str | None = Field(None, validation_alias="createdDateTime")
+    last_modified_date_time: str | None = Field(
+        None, validation_alias="lastModifiedDateTime"
+    )
 
 
-def pick_device_configurations(payload: Any) -> list[dict[str, Any]]:
-    """Every device configuration as one closed record each."""
-    return [
-        pick_record(item, DEVICE_CONFIGURATION_ALLOWLIST)
-        for item in collection_values(payload)
-    ]
+class DomainDnsRecord(_GraphRecord):
+    """A DNS record the domain owner publishes, with the value of its kind."""
+
+    id: str
+    label: str | None = None
+    record_type: str | None = Field(None, validation_alias="recordType")
+    supported_service: str | None = Field(None, validation_alias="supportedService")
+    ttl: int | None = None
+    is_optional: bool | None = Field(None, validation_alias="isOptional")
+    canonical_name: str | None = Field(None, validation_alias="canonicalName")
+    mail_exchange: str | None = Field(None, validation_alias="mailExchange")
+    preference: int | None = None
+    text: str | None = None
+    name_target: str | None = Field(None, validation_alias="nameTarget")
+    port: int | None = None
+    priority: int | None = None
+    protocol: str | None = None
+    service: str | None = None
+    weight: int | None = None
 
 
-def pick_domain_service_configuration_records(payload: Any) -> list[dict[str, Any]]:
-    """Every DNS record of the domain as one closed record each."""
-    return [
-        pick_record(item, DOMAIN_DNS_RECORD_ALLOWLIST)
-        for item in collection_values(payload)
-    ]
+class Subscription(_GraphRecord):
+    """A change-notification subscription without its ``clientState`` secret.
+
+    The notification address is served as its host only: the path and query
+    of a webhook address commonly carry an access key.
+    """
+
+    id: str
+    resource: str | None = None
+    change_type: str | None = Field(None, validation_alias="changeType")
+    expiration_date_time: str | None = Field(
+        None, validation_alias="expirationDateTime"
+    )
+    application_id: str | None = Field(None, validation_alias="applicationId")
+    creator_id: str | None = Field(None, validation_alias="creatorId")
+    include_resource_data: bool | None = Field(
+        None, validation_alias="includeResourceData"
+    )
+    notification_host: str | None = Field(None, validation_alias="notificationUrl")
+
+    @field_validator("notification_host", mode="before")
+    @classmethod
+    def host_only(cls, value: Any) -> str | None:
+        """Keep the host of the webhook address and nothing else."""
+        return urlsplit(value).hostname if isinstance(value, str) else None
+
+
+def pick_record(payload: Any, model: type[_GraphRecord]) -> dict[str, Any]:
+    """One Graph record reduced to ``model``."""
+    return model.model_validate(payload).model_dump(mode="json")
+
+
+def pick_page(payload: Any, model: type[_GraphRecord]) -> dict[str, Any]:
+    """The first page of a Graph collection, each record reduced to ``model``.
+
+    ``truncated`` says that Graph holds more records than the page. A reply
+    that is not a collection is an error, never an empty page.
+    """
+    return {
+        "value": [pick_record(item, model) for item in payload["value"]],
+        "truncated": "@odata.nextLink" in payload,
+    }
 
 
 class PowerPlatformConfiguration(BaseModel):

@@ -13,7 +13,7 @@ from scion_sdk.connector_hooks import RegistrationContext
 from microsoft_agent import tool_effects
 from microsoft_agent._version import __version__
 from microsoft_agent.api_client import MicrosoftGraphApi
-from microsoft_agent.auth import get_client_dependency
+from microsoft_agent.auth import RequestScopedGraphClient
 
 
 def _register_extras(context: RegistrationContext) -> None:
@@ -26,7 +26,7 @@ def _register_extras(context: RegistrationContext) -> None:
 connector = Connector(
     instructions="microsoft-agent MCP Server: one typed tool per Microsoft Graph operation.",
     api=MicrosoftGraphApi,
-    get_client=get_client_dependency,
+    get_client=RequestScopedGraphClient,
     extra_registrations=(_register_extras,),
 )
 

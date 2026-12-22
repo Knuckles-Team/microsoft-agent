@@ -38,7 +38,7 @@ from starlette.responses import JSONResponse
 
 from microsoft_agent._version import __version__
 from microsoft_agent.api_client import MicrosoftGraphApi
-from microsoft_agent.auth import get_client_dependency
+from microsoft_agent.auth import RequestScopedGraphClient, get_client_dependency
 from microsoft_agent.integration_tools import (
     clear_integration_client_caches,
     register_document_tools,
@@ -159,6 +159,10 @@ def register_kg_tools(mcp: FastMCP):
     return None
 
 
+#: The tool families a deployment can disable.
+TOOL_GROUPS = ("documents", "power_platform", "windows", "intune")
+
+
 def register_extra_surface(mcp: FastMCP) -> None:
     """Register the tools beyond the Graph operations, and the side-effect policy.
 
@@ -178,7 +182,9 @@ def register_extra_surface(mcp: FastMCP) -> None:
     if settings.tool_group_enabled("intune"):
         register_intune_tools(mcp)
     mcp.add_middleware(ToolPolicyMiddleware(MicrosoftToolPolicy(settings)))
-    align_served_effects(mcp)
+    align_served_effects(
+        mcp, all_groups=all(map(settings.tool_group_enabled, TOOL_GROUPS))
+    )
 
 
 def get_mcp_instance() -> tuple[Any, ...]:
@@ -202,7 +208,7 @@ def get_mcp_instance() -> tuple[Any, ...]:
     register_tool_surface(
         mcp,
         client_cls=MicrosoftGraphApi,
-        get_client=get_client_dependency,
+        get_client=RequestScopedGraphClient,
         service="microsoft-agent",
     )
     register_extra_surface(mcp)

@@ -13,9 +13,12 @@ from microsoft_agent.api._graph_models import (
 )
 from microsoft_agent.api.api_client_base import MicrosoftGraphApiBase
 from microsoft_agent.output_models import (
-    pick_device_configurations,
-    pick_learning_provider,
-    pick_learning_providers,
+    DeviceConfiguration,
+    GraphReadError,
+    LearningProvider,
+    Subscription,
+    pick_page,
+    pick_record,
 )
 from microsoft_agent.tool_effects import http_verb
 
@@ -133,6 +136,8 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
             print(f"Operation failed: {type(e).__name__}")
             return {"error": "Operation failed"}
 
+    # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
+    # Closed model: an allowlist pick, never a raw upstream body.
     async def list_subscriptions(self, params: dict | None = None) -> dict[str, Any]:
         """List active webhook subscriptions."""
         from kiota_abstractions.native_response_handler import NativeResponseHandler
@@ -147,11 +152,12 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
                 request_configuration=request_config
             )
             native_response.raise_for_status()
-            return native_response.json()
+            return pick_page(native_response.json(), Subscription)
         except Exception as e:
-            print(f"Operation failed: {type(e).__name__}")
-            return {"error": "Operation failed"}
+            raise GraphReadError("list_subscriptions", e) from None
 
+    # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
+    # Closed model: an allowlist pick, never a raw upstream body.
     async def get_subscription(
         self, subscription_id: str, params: dict | None = None
     ) -> dict[str, Any]:
@@ -170,10 +176,9 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
                 subscription_id
             ).get(request_configuration=request_config)
             native_response.raise_for_status()
-            return native_response.json()
+            return pick_record(native_response.json(), Subscription)
         except Exception as e:
-            print(f"Operation failed: {type(e).__name__}")
-            return {"error": "Operation failed"}
+            raise GraphReadError("get_subscription", e) from None
 
     # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
     @http_verb("POST")
@@ -1095,7 +1100,7 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
     # Closed model: an allowlist pick, never a raw upstream body.
     async def list_device_configurations(
         self, params: dict | None = None
-    ) -> list[dict[str, Any]]:
+    ) -> dict[str, Any]:
         """List device configurations."""
         from kiota_abstractions.native_response_handler import NativeResponseHandler
         from kiota_http.middleware.options import ResponseHandlerOption
@@ -1111,10 +1116,9 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
                 )
             )
             native_response.raise_for_status()
-            return pick_device_configurations(native_response.json())
+            return pick_page(native_response.json(), DeviceConfiguration)
         except Exception as e:
-            print(f"Operation failed: {type(e).__name__}")
-            return {"error": "Operation failed"}
+            raise GraphReadError("list_device_configurations", e) from None
 
     # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
     @http_verb("POST")
@@ -1769,7 +1773,7 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
     # Closed model: an allowlist pick, never a raw upstream body.
     async def list_learning_providers(
         self, params: dict | None = None
-    ) -> list[dict[str, Any]]:
+    ) -> dict[str, Any]:
         """List learning providers."""
         from kiota_abstractions.native_response_handler import NativeResponseHandler
         from kiota_http.middleware.options import ResponseHandlerOption
@@ -1785,16 +1789,15 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
                 )
             )
             native_response.raise_for_status()
-            return pick_learning_providers(native_response.json())
+            return pick_page(native_response.json(), LearningProvider)
         except Exception as e:
-            print(f"Operation failed: {type(e).__name__}")
-            return {"error": "Operation failed"}
+            raise GraphReadError("list_learning_providers", e) from None
 
     # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
     # Closed model: an allowlist pick, never a raw upstream body.
     async def get_learning_provider(
         self, provider_id: str, params: dict | None = None
-    ) -> list[dict[str, Any]]:
+    ) -> dict[str, Any]:
         """Get a specific learning provider."""
         from kiota_abstractions.native_response_handler import NativeResponseHandler
         from kiota_http.middleware.options import ResponseHandlerOption
@@ -1810,10 +1813,9 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
                 provider_id
             ).get(request_configuration=request_config)
             native_response.raise_for_status()
-            return pick_learning_provider(native_response.json())
+            return pick_record(native_response.json(), LearningProvider)
         except Exception as e:
-            print(f"Operation failed: {type(e).__name__}")
-            return {"error": "Operation failed"}
+            raise GraphReadError("get_learning_provider", e) from None
 
     async def list_learning_course_activities(
         self, params: dict | None = None

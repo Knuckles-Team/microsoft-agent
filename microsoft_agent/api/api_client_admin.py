@@ -7,7 +7,9 @@ from microsoft_agent.api._graph_models import (
 )
 from microsoft_agent.api.api_client_base import MicrosoftGraphApiBase
 from microsoft_agent.output_models import (
-    pick_domain_service_configuration_records,
+    DomainDnsRecord,
+    GraphReadError,
+    pick_page,
 )
 from microsoft_agent.tool_effects import http_verb
 
@@ -292,7 +294,7 @@ class MicrosoftGraphApiAdmin(MicrosoftGraphApiBase):
     # Closed model: an allowlist pick, never a raw upstream body.
     async def list_domain_service_configuration_records(
         self, domain_id: str, params: dict | None = None
-    ) -> list[dict[str, Any]]:
+    ) -> dict[str, Any]:
         """List domain service configuration DNS records."""
         from kiota_abstractions.native_response_handler import NativeResponseHandler
         from kiota_http.middleware.options import ResponseHandlerOption
@@ -308,10 +310,11 @@ class MicrosoftGraphApiAdmin(MicrosoftGraphApiBase):
                 domain_id
             ).service_configuration_records.get(request_configuration=request_config)
             native_response.raise_for_status()
-            return pick_domain_service_configuration_records(native_response.json())
+            return pick_page(native_response.json(), DomainDnsRecord)
         except Exception as e:
-            print(f"Operation failed: {type(e).__name__}")
-            return {"error": "Operation failed"}
+            raise GraphReadError(
+                "list_domain_service_configuration_records", e
+            ) from None
 
     async def list_security_alerts(self, params: dict | None = None) -> dict[str, Any]:
         """List security alerts (v2)."""

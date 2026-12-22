@@ -990,11 +990,14 @@ def register_office_bridge(
         tags={"documents", "office"},
         annotations={"readOnlyHint": True},
     )
-    async def list_sessions() -> list[dict[str, Any]]:
+    async def list_sessions() -> dict[str, Any]:
         """Return live Office session IDs, hosts, labels, and capabilities."""
 
         sessions = await bridge.list_sessions()
-        return [item.model_dump(mode="json") for item in sessions]
+        return {
+            "sessions": [item.model_dump(mode="json") for item in sessions],
+            "count": len(sessions),
+        }
 
     @mcp.tool(
         name="get_office_command_result",
@@ -1058,16 +1061,26 @@ def register_office_bridge(
         name="replace_word_placeholders_in_office",
         description="Replace a literal placeholder throughout a paired, open Word document.",
         tags={"documents", "word", "office"},
-        annotations={"readOnlyHint": True, "destructiveHint": False},
+        annotations={"readOnlyHint": False, "destructiveHint": True},
     )
     async def replace_word_placeholders(
         session_id: UUID,
         placeholder: str = Field(min_length=1, max_length=500),
         replacement: str = Field(max_length=100_000),
         wait_timeout_seconds: float = Field(default=20, ge=0, le=55),
+        confirm: bool = False,
+        ctx: Context | None = None,
     ) -> dict[str, Any]:
         """Enqueue a bounded Word placeholder replacement."""
 
+        refused = await guard_destructive(
+            ctx,
+            "replace_word_placeholders_in_office",
+            {"session_id": str(session_id), "placeholder": placeholder},
+            confirm=confirm is True,
+        )
+        if refused is not None:
+            return refused
         return await _dispatch_and_wait(
             bridge,
             session_id,
@@ -1153,7 +1166,7 @@ def register_office_bridge(
         name="insert_powerpoint_text_box_in_office",
         description="Insert a positioned text box in a paired, open PowerPoint task pane.",
         tags={"documents", "powerpoint", "office"},
-        annotations={"readOnlyHint": True, "destructiveHint": False},
+        annotations={"readOnlyHint": False, "destructiveHint": True},
     )
     async def insert_powerpoint_text_box(
         session_id: UUID,
@@ -1164,9 +1177,19 @@ def register_office_bridge(
         width: float = Field(gt=0, le=10_000),
         height: float = Field(gt=0, le=10_000),
         wait_timeout_seconds: float = Field(default=20, ge=0, le=55),
+        confirm: bool = False,
+        ctx: Context | None = None,
     ) -> dict[str, Any]:
         """Enqueue a bounded PowerPoint text-box insertion."""
 
+        refused = await guard_destructive(
+            ctx,
+            "insert_powerpoint_text_box_in_office",
+            {"session_id": str(session_id), "slide_number": slide_number},
+            confirm=confirm is True,
+        )
+        if refused is not None:
+            return refused
         return await _dispatch_and_wait(
             bridge,
             session_id,
