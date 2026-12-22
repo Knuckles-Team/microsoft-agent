@@ -2,6 +2,7 @@ from typing import Any
 
 from scion_sdk.mcp.destructive import destructive_operation
 
+from microsoft_agent.api._graph_errors import operation_failure
 from microsoft_agent.api._graph_models import (
     chat_message_from_dict,
     graph_model_from_dict,
@@ -24,8 +25,7 @@ class MicrosoftGraphApiMail(MicrosoftGraphApiBase):
             native_response.raise_for_status()
             return native_response.json()
         except Exception as e:
-            print(f"Operation failed: {type(e).__name__}")
-            return {"error": "Operation failed"}
+            return operation_failure(e)
 
     async def list_mail_folders(self, params: dict | None = None) -> dict[str, Any]:
         """List mail folders."""
@@ -38,8 +38,7 @@ class MicrosoftGraphApiMail(MicrosoftGraphApiBase):
             native_response.raise_for_status()
             return native_response.json()
         except Exception as e:
-            print(f"Operation failed: {type(e).__name__}")
-            return {"error": "Operation failed"}
+            return operation_failure(e)
 
     async def list_mail_folder_messages(
         self, mailFolder_id: str, params: dict | None = None
@@ -57,8 +56,7 @@ class MicrosoftGraphApiMail(MicrosoftGraphApiBase):
             native_response.raise_for_status()
             return native_response.json()
         except Exception as e:
-            print(f"Operation failed: {type(e).__name__}")
-            return {"error": "Operation failed"}
+            return operation_failure(e)
 
     async def get_mail_message(
         self, message_id: str, params: dict | None = None
@@ -75,8 +73,7 @@ class MicrosoftGraphApiMail(MicrosoftGraphApiBase):
             native_response.raise_for_status()
             return native_response.json()
         except Exception as e:
-            print(f"Operation failed: {type(e).__name__}")
-            return {"error": "Operation failed"}
+            return operation_failure(e)
 
     # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
     @http_verb("POST")
@@ -104,8 +101,7 @@ class MicrosoftGraphApiMail(MicrosoftGraphApiBase):
             )
             return {"status": "success"}
         except Exception as e:
-            print(f"Operation failed: {type(e).__name__}")
-            return {"error": "Operation failed"}
+            return operation_failure(e)
 
     # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
     @http_verb("POST")
@@ -125,8 +121,7 @@ class MicrosoftGraphApiMail(MicrosoftGraphApiBase):
             native_response.raise_for_status()
             return native_response.json()
         except Exception as e:
-            print(f"Operation failed: {type(e).__name__}")
-            return {"error": "Operation failed"}
+            return operation_failure(e)
 
     # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
     @http_verb("DELETE")
@@ -145,8 +140,8 @@ class MicrosoftGraphApiMail(MicrosoftGraphApiBase):
                 request_configuration=request_config
             )
             return {"status": "success"}
-        except Exception:
-            return {"error": "Operation failed"}
+        except Exception as e:
+            return operation_failure(e)
 
     # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
     @http_verb("POST")
@@ -170,8 +165,7 @@ class MicrosoftGraphApiMail(MicrosoftGraphApiBase):
             native_response.raise_for_status()
             return native_response.json()
         except Exception as e:
-            print(f"Operation failed: {type(e).__name__}")
-            return {"error": "Operation failed"}
+            return operation_failure(e)
 
     # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
     @http_verb("PATCH")
@@ -193,8 +187,8 @@ class MicrosoftGraphApiMail(MicrosoftGraphApiBase):
             ).patch(message, request_configuration=request_config)
             native_response.raise_for_status()
             return native_response.json()
-        except Exception:
-            return {"error": "Operation failed"}
+        except Exception as e:
+            return operation_failure(e)
 
     # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
     @http_verb("POST")
@@ -226,8 +220,7 @@ class MicrosoftGraphApiMail(MicrosoftGraphApiBase):
             native_response.raise_for_status()
             return native_response.json()
         except Exception as e:
-            print(f"Operation failed: {type(e).__name__}")
-            return {"error": "Operation failed"}
+            return operation_failure(e)
 
     async def list_mail_attachments(
         self, message_id: str, params: dict | None = None
@@ -244,8 +237,7 @@ class MicrosoftGraphApiMail(MicrosoftGraphApiBase):
             native_response.raise_for_status()
             return native_response.json()
         except Exception as e:
-            print(f"Operation failed: {type(e).__name__}")
-            return {"error": "Operation failed"}
+            return operation_failure(e)
 
     async def get_mail_attachment(
         self, message_id: str, attachment_id: str, params: dict | None = None
@@ -267,8 +259,7 @@ class MicrosoftGraphApiMail(MicrosoftGraphApiBase):
             native_response.raise_for_status()
             return native_response.json()
         except Exception as e:
-            print(f"Operation failed: {type(e).__name__}")
-            return {"error": "Operation failed"}
+            return operation_failure(e)
 
     # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
     @http_verb("DELETE")
@@ -292,8 +283,7 @@ class MicrosoftGraphApiMail(MicrosoftGraphApiBase):
             )
             return {"status": "success"}
         except Exception as e:
-            print(f"Operation failed: {type(e).__name__}")
-            return {"error": "Operation failed"}
+            return operation_failure(e)
 
     async def list_shared_mailbox_messages(
         self, user_id: str, params: dict | None = None
@@ -310,8 +300,7 @@ class MicrosoftGraphApiMail(MicrosoftGraphApiBase):
             native_response.raise_for_status()
             return native_response.json()
         except Exception as e:
-            print(f"Operation failed: {type(e).__name__}")
-            return {"error": "Operation failed"}
+            return operation_failure(e)
 
     async def list_shared_mailbox_folder_messages(
         self, user_id: str, mailFolder_id: str, params: dict | None = None
@@ -333,8 +322,7 @@ class MicrosoftGraphApiMail(MicrosoftGraphApiBase):
             native_response.raise_for_status()
             return native_response.json()
         except Exception as e:
-            print(f"Operation failed: {type(e).__name__}")
-            return {"error": "Operation failed"}
+            return operation_failure(e)
 
     async def get_shared_mailbox_message(
         self, user_id: str, message_id: str, params: dict | None = None
@@ -354,8 +342,7 @@ class MicrosoftGraphApiMail(MicrosoftGraphApiBase):
             native_response.raise_for_status()
             return native_response.json()
         except Exception as e:
-            print(f"Operation failed: {type(e).__name__}")
-            return {"error": "Operation failed"}
+            return operation_failure(e)
 
     # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
     @http_verb("POST")
@@ -387,8 +374,7 @@ class MicrosoftGraphApiMail(MicrosoftGraphApiBase):
 
             return {"status": "success"}
         except Exception as e:
-            print(f"Operation failed: {type(e).__name__}")
-            return {"error": "Operation failed"}
+            return operation_failure(e)
 
     async def list_chat_messages(
         self, chat_id: str, params: dict | None = None
@@ -405,8 +391,7 @@ class MicrosoftGraphApiMail(MicrosoftGraphApiBase):
             native_response.raise_for_status()
             return native_response.json()
         except Exception as e:
-            print(f"Operation failed: {type(e).__name__}")
-            return {"error": "Operation failed"}
+            return operation_failure(e)
 
     async def get_chat_message(
         self, chat_id: str, chatMessage_id: str, params: dict | None = None
@@ -428,8 +413,7 @@ class MicrosoftGraphApiMail(MicrosoftGraphApiBase):
             native_response.raise_for_status()
             return native_response.json()
         except Exception as e:
-            print(f"Operation failed: {type(e).__name__}")
-            return {"error": "Operation failed"}
+            return operation_failure(e)
 
     # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
     @http_verb("POST")
@@ -453,8 +437,7 @@ class MicrosoftGraphApiMail(MicrosoftGraphApiBase):
             native_response.raise_for_status()
             return native_response.json()
         except Exception as e:
-            print(f"Operation failed: {type(e).__name__}")
-            return {"error": "Operation failed"}
+            return operation_failure(e)
 
     async def list_channel_messages(
         self, team_id: str, channel_id: str, params: dict | None = None
@@ -476,8 +459,7 @@ class MicrosoftGraphApiMail(MicrosoftGraphApiBase):
             native_response.raise_for_status()
             return native_response.json()
         except Exception as e:
-            print(f"Operation failed: {type(e).__name__}")
-            return {"error": "Operation failed"}
+            return operation_failure(e)
 
     async def get_channel_message(
         self,
@@ -504,8 +486,7 @@ class MicrosoftGraphApiMail(MicrosoftGraphApiBase):
             native_response.raise_for_status()
             return native_response.json()
         except Exception as e:
-            print(f"Operation failed: {type(e).__name__}")
-            return {"error": "Operation failed"}
+            return operation_failure(e)
 
     # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
     @http_verb("POST")
@@ -539,8 +520,7 @@ class MicrosoftGraphApiMail(MicrosoftGraphApiBase):
             native_response.raise_for_status()
             return native_response.json()
         except Exception as e:
-            print(f"Operation failed: {type(e).__name__}")
-            return {"error": "Operation failed"}
+            return operation_failure(e)
 
     async def list_chat_message_replies(
         self, chat_id: str, chatMessage_id: str, params: dict | None = None
@@ -562,8 +542,7 @@ class MicrosoftGraphApiMail(MicrosoftGraphApiBase):
             native_response.raise_for_status()
             return native_response.json()
         except Exception as e:
-            print(f"Operation failed: {type(e).__name__}")
-            return {"error": "Operation failed"}
+            return operation_failure(e)
 
     # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
     @http_verb("POST")
@@ -597,8 +576,7 @@ class MicrosoftGraphApiMail(MicrosoftGraphApiBase):
             native_response.raise_for_status()
             return native_response.json()
         except Exception as e:
-            print(f"Operation failed: {type(e).__name__}")
-            return {"error": "Operation failed"}
+            return operation_failure(e)
 
     async def list_service_update_messages(
         self, params: dict | None = None
@@ -615,8 +593,7 @@ class MicrosoftGraphApiMail(MicrosoftGraphApiBase):
             native_response.raise_for_status()
             return native_response.json()
         except Exception as e:
-            print(f"Operation failed: {type(e).__name__}")
-            return {"error": "Operation failed"}
+            return operation_failure(e)
 
     # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
     @destructive_operation
@@ -638,8 +615,7 @@ class MicrosoftGraphApiMail(MicrosoftGraphApiBase):
             native_response.raise_for_status()
             return native_response.json()
         except Exception as e:
-            print(f"Operation failed: {type(e).__name__}")
-            return {"error": "Operation failed"}
+            return operation_failure(e)
 
     async def get_email_activity_report(
         self, period: str = "D7", params: dict | None = None
@@ -659,8 +635,7 @@ class MicrosoftGraphApiMail(MicrosoftGraphApiBase):
             native_response.raise_for_status()
             return {"content": native_response.text}
         except Exception as e:
-            print(f"Operation failed: {type(e).__name__}")
-            return {"error": "Operation failed"}
+            return operation_failure(e)
 
     async def get_mailbox_usage_report(
         self, period: str = "D7", params: dict | None = None
@@ -679,8 +654,7 @@ class MicrosoftGraphApiMail(MicrosoftGraphApiBase):
             native_response.raise_for_status()
             return {"content": native_response.text}
         except Exception as e:
-            print(f"Operation failed: {type(e).__name__}")
-            return {"error": "Operation failed"}
+            return operation_failure(e)
 
     async def list_channel_message_replies(
         self,
@@ -703,8 +677,7 @@ class MicrosoftGraphApiMail(MicrosoftGraphApiBase):
             native_response.raise_for_status()
             return native_response.json()
         except Exception as e:
-            print(f"Operation failed: {type(e).__name__}")
-            return {"error": "Operation failed"}
+            return operation_failure(e)
 
     # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
     @http_verb("POST")
@@ -737,5 +710,4 @@ class MicrosoftGraphApiMail(MicrosoftGraphApiBase):
             native_response.raise_for_status()
             return native_response.json()
         except Exception as e:
-            print(f"Operation failed: {type(e).__name__}")
-            return {"error": "Operation failed"}
+            return operation_failure(e)

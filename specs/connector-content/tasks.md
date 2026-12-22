@@ -11,3 +11,4 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [ ] T005 [US1] CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005 Closed output models and explicit tool effects: one effect-declaration mechanism, closed named output models for configuration and credential-capable reads, and the enumeration table over every served tool.
 - [x] T006 [US1] CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R006 Every Graph operation sends its request through one configuration helper, and no parameter is dropped.
 - [x] T007 [US1] CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R007 The account operations run without a Graph client.
+- [x] T008 [US1] CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R008 A failed Graph operation gives its status and code, and only the logger writes.
