@@ -6,6 +6,7 @@ from microsoft_agent.api._graph_models import (
     chat_message_from_dict,
     graph_model_from_dict,
 )
+from microsoft_agent.api._graph_requests import request_configuration
 from microsoft_agent.api.api_client_base import MicrosoftGraphApiBase
 from microsoft_agent.tool_effects import http_verb
 
@@ -13,33 +14,8 @@ from microsoft_agent.tool_effects import http_verb
 class MicrosoftGraphApiMail(MicrosoftGraphApiBase):
     async def list_mail_messages(self, params: dict | None = None) -> dict[str, Any]:
         """List mail messages."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
-        from msgraph.generated.users.item.messages.messages_request_builder import (
-            MessagesRequestBuilder,
-        )
 
-        query_params = MessagesRequestBuilder.MessagesRequestBuilderGetQueryParameters()
-        if params:
-            if "$select" in params:
-                query_params.select = params["$select"].split(",")
-            if "$filter" in params:
-                query_params.filter = params["$filter"]
-            if "$top" in params:
-                query_params.top = int(params["$top"])
-            if "$search" in params:
-                query_params.search = params["$search"]
-            if "$orderby" in params:
-                query_params.orderby = params["$orderby"].split(",")
-            if "$count" in params:
-                query_params.count = params["$count"].lower() == "true"
-
-        request_config = (
-            MessagesRequestBuilder.MessagesRequestBuilderGetRequestConfiguration(
-                query_parameters=query_params,
-                options=[ResponseHandlerOption(NativeResponseHandler())],
-            )
-        )
+        request_config = request_configuration(self.client.me.messages, params)
 
         try:
             native_response = await self.client.me.messages.get(
@@ -53,29 +29,8 @@ class MicrosoftGraphApiMail(MicrosoftGraphApiBase):
 
     async def list_mail_folders(self, params: dict | None = None) -> dict[str, Any]:
         """List mail folders."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
-        from msgraph.generated.users.item.mail_folders.mail_folders_request_builder import (
-            MailFoldersRequestBuilder,
-        )
 
-        query_params = (
-            MailFoldersRequestBuilder.MailFoldersRequestBuilderGetQueryParameters()
-        )
-        if params:
-            if "$select" in params:
-                query_params.select = params["$select"].split(",")
-            if "$top" in params:
-                query_params.top = int(params["$top"])
-            if "$filter" in params:
-                query_params.filter = params["$filter"]
-
-        request_config = (
-            MailFoldersRequestBuilder.MailFoldersRequestBuilderGetRequestConfiguration(
-                query_parameters=query_params,
-                options=[ResponseHandlerOption(NativeResponseHandler())],
-            )
-        )
+        request_config = request_configuration(self.client.me.mail_folders, params)
         try:
             native_response = await self.client.me.mail_folders.get(
                 request_configuration=request_config
@@ -90,28 +45,10 @@ class MicrosoftGraphApiMail(MicrosoftGraphApiBase):
         self, mailFolder_id: str, params: dict | None = None
     ) -> dict[str, Any]:
         """List messages in a specific folder."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
-        from msgraph.generated.users.item.mail_folders.item.messages.messages_request_builder import (
-            MessagesRequestBuilder,
-        )
 
-        query_params = MessagesRequestBuilder.MessagesRequestBuilderGetQueryParameters()
-        if params:
-            if "$select" in params:
-                query_params.select = params["$select"].split(",")
-            if "$filter" in params:
-                query_params.filter = params["$filter"]
-            if "$top" in params:
-                query_params.top = int(params["$top"])
-            if "$search" in params:
-                query_params.search = params["$search"]
-
-        request_config = (
-            MessagesRequestBuilder.MessagesRequestBuilderGetRequestConfiguration(
-                query_parameters=query_params,
-                options=[ResponseHandlerOption(NativeResponseHandler())],
-            )
+        request_config = request_configuration(
+            self.client.me.mail_folders.by_mail_folder_id(mailFolder_id).messages,
+            params,
         )
         try:
             native_response = await self.client.me.mail_folders.by_mail_folder_id(
@@ -127,24 +64,9 @@ class MicrosoftGraphApiMail(MicrosoftGraphApiBase):
         self, message_id: str, params: dict | None = None
     ) -> dict[str, Any]:
         """Get a specific message."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
-        from msgraph.generated.users.item.messages.item.message_item_request_builder import (
-            MessageItemRequestBuilder,
-        )
 
-        query_params = (
-            MessageItemRequestBuilder.MessageItemRequestBuilderGetQueryParameters()
-        )
-        if params:
-            if "$select" in params:
-                query_params.select = params["$select"].split(",")
-
-        request_config = (
-            MessageItemRequestBuilder.MessageItemRequestBuilderGetRequestConfiguration(
-                query_parameters=query_params,
-                options=[ResponseHandlerOption(NativeResponseHandler())],
-            )
+        request_config = request_configuration(
+            self.client.me.messages.by_message_id(message_id), params
         )
         try:
             native_response = await self.client.me.messages.by_message_id(
@@ -167,6 +89,9 @@ class MicrosoftGraphApiMail(MicrosoftGraphApiBase):
             SendMailPostRequestBody,
         )
 
+        request_config = request_configuration(
+            self.client.me.send_mail, params, "Post", native=False
+        )
         try:
             request_body = SendMailPostRequestBody()
             request_body.message = graph_model_from_dict(
@@ -174,7 +99,9 @@ class MicrosoftGraphApiMail(MicrosoftGraphApiBase):
             )
             request_body.save_to_sent_items = data.get("saveToSentItems", True)
 
-            await self.client.me.send_mail.post(request_body)
+            await self.client.me.send_mail.post(
+                request_body, request_configuration=request_config
+            )
             return {"status": "success"}
         except Exception as e:
             print(f"Operation failed: {type(e).__name__}")
@@ -186,17 +113,11 @@ class MicrosoftGraphApiMail(MicrosoftGraphApiBase):
         self, data: dict[str, Any], params: dict | None = None
     ) -> dict[str, Any]:
         """Create draft email."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
         from msgraph.generated.models.message import Message
 
+        request_config = request_configuration(self.client.me.messages, params, "Post")
         try:
             message = graph_model_from_dict(data, Message)
-
-            request_config = self.client.me.messages.to_post_request_configuration()
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
 
             native_response = await self.client.me.messages.post(
                 message, request_configuration=request_config
@@ -213,8 +134,16 @@ class MicrosoftGraphApiMail(MicrosoftGraphApiBase):
         self, message_id: str, params: dict | None = None
     ) -> dict[str, Any]:
         """Delete a message."""
+        request_config = request_configuration(
+            self.client.me.messages.by_message_id(message_id),
+            params,
+            "Delete",
+            native=False,
+        )
         try:
-            await self.client.me.messages.by_message_id(message_id).delete()
+            await self.client.me.messages.by_message_id(message_id).delete(
+                request_configuration=request_config
+            )
             return {"status": "success"}
         except Exception:
             return {"error": "Operation failed"}
@@ -225,23 +154,16 @@ class MicrosoftGraphApiMail(MicrosoftGraphApiBase):
         self, message_id: str, data: dict[str, Any], params: dict | None = None
     ) -> dict[str, Any]:
         """Move a message to a folder."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
         from msgraph.generated.users.item.messages.item.move.move_post_request_body import (
             MovePostRequestBody,
         )
-        from msgraph.generated.users.item.messages.item.move.move_request_builder import (
-            MoveRequestBuilder,
-        )
 
+        request_config = request_configuration(
+            self.client.me.messages.by_message_id(message_id).move, params, "Post"
+        )
         try:
             request_body = graph_model_from_dict(data, MovePostRequestBody)
 
-            request_config = (
-                MoveRequestBuilder.MoveRequestBuilderPostRequestConfiguration(
-                    options=[ResponseHandlerOption(NativeResponseHandler())]
-                )
-            )
             native_response = await self.client.me.messages.by_message_id(
                 message_id
             ).move.post(request_body, request_configuration=request_config)
@@ -257,17 +179,12 @@ class MicrosoftGraphApiMail(MicrosoftGraphApiBase):
         self, message_id: str, data: dict[str, Any], params: dict | None = None
     ) -> dict[str, Any]:
         """Update a message."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
         from msgraph.generated.models.message import Message
-        from msgraph.generated.users.item.messages.item.message_item_request_builder import (
-            MessageItemRequestBuilder,
-        )
 
         message = graph_model_from_dict(data, Message)
 
-        request_config = MessageItemRequestBuilder.MessageItemRequestBuilderPatchRequestConfiguration(
-            options=[ResponseHandlerOption(NativeResponseHandler())]
+        request_config = request_configuration(
+            self.client.me.messages.by_message_id(message_id), params, "Patch"
         )
 
         try:
@@ -287,13 +204,13 @@ class MicrosoftGraphApiMail(MicrosoftGraphApiBase):
         """Add attachment to message."""
         import base64
 
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
         from msgraph.generated.models.file_attachment import FileAttachment
-        from msgraph.generated.users.item.messages.item.attachments.attachments_request_builder import (
-            AttachmentsRequestBuilder,
-        )
 
+        request_config = request_configuration(
+            self.client.me.messages.by_message_id(message_id).attachments,
+            params,
+            "Post",
+        )
         try:
             attachment = FileAttachment()
             attachment.name = data.get("name")
@@ -303,9 +220,6 @@ class MicrosoftGraphApiMail(MicrosoftGraphApiBase):
             if content_bytes:
                 attachment.content_bytes = base64.b64decode(content_bytes)
 
-            request_config = AttachmentsRequestBuilder.AttachmentsRequestBuilderPostRequestConfiguration(
-                options=[ResponseHandlerOption(NativeResponseHandler())]
-            )
             native_response = await self.client.me.messages.by_message_id(
                 message_id
             ).attachments.post(attachment, request_configuration=request_config)
@@ -319,24 +233,11 @@ class MicrosoftGraphApiMail(MicrosoftGraphApiBase):
         self, message_id: str, params: dict | None = None
     ) -> dict[str, Any]:
         """List attachments."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
-        from msgraph.generated.users.item.messages.item.attachments.attachments_request_builder import (
-            AttachmentsRequestBuilder,
+
+        request_config = request_configuration(
+            self.client.me.messages.by_message_id(message_id).attachments, params
         )
-
         try:
-            query_params = (
-                AttachmentsRequestBuilder.AttachmentsRequestBuilderGetQueryParameters()
-            )
-            if params:
-                if "$select" in params:
-                    query_params.select = params["$select"].split(",")
-
-            request_config = AttachmentsRequestBuilder.AttachmentsRequestBuilderGetRequestConfiguration(
-                query_parameters=query_params,
-                options=[ResponseHandlerOption(NativeResponseHandler())],
-            )
             native_response = await self.client.me.messages.by_message_id(
                 message_id
             ).attachments.get(request_configuration=request_config)
@@ -350,22 +251,14 @@ class MicrosoftGraphApiMail(MicrosoftGraphApiBase):
         self, message_id: str, attachment_id: str, params: dict | None = None
     ) -> dict[str, Any]:
         """Get attachment."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
-        from msgraph.generated.users.item.messages.item.attachments.item.attachment_item_request_builder import (
-            AttachmentItemRequestBuilder,
+
+        request_config = request_configuration(
+            self.client.me.messages.by_message_id(
+                message_id
+            ).attachments.by_attachment_id(attachment_id),
+            params,
         )
-
         try:
-            query_params = AttachmentItemRequestBuilder.AttachmentItemRequestBuilderGetQueryParameters()
-            if params:
-                if "$select" in params:
-                    query_params.select = params["$select"].split(",")
-
-            request_config = AttachmentItemRequestBuilder.AttachmentItemRequestBuilderGetRequestConfiguration(
-                query_parameters=query_params,
-                options=[ResponseHandlerOption(NativeResponseHandler())],
-            )
             native_response = (
                 await self.client.me.messages.by_message_id(message_id)
                 .attachments.by_attachment_id(attachment_id)
@@ -383,11 +276,19 @@ class MicrosoftGraphApiMail(MicrosoftGraphApiBase):
         self, message_id: str, attachment_id: str, params: dict | None = None
     ) -> dict[str, Any]:
         """Delete attachment."""
+        request_config = request_configuration(
+            self.client.me.messages.by_message_id(
+                message_id
+            ).attachments.by_attachment_id(attachment_id),
+            params,
+            "Delete",
+            native=False,
+        )
         try:
             await (
                 self.client.me.messages.by_message_id(message_id)
                 .attachments.by_attachment_id(attachment_id)
-                .delete()
+                .delete(request_configuration=request_config)
             )
             return {"status": "success"}
         except Exception as e:
@@ -398,32 +299,11 @@ class MicrosoftGraphApiMail(MicrosoftGraphApiBase):
         self, user_id: str, params: dict | None = None
     ) -> dict[str, Any]:
         """List messages in a shared mailbox."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
-        from msgraph.generated.users.item.messages.messages_request_builder import (
-            MessagesRequestBuilder,
+
+        request_config = request_configuration(
+            self.client.users.by_user_id(user_id).messages, params
         )
-
         try:
-            query_params = (
-                MessagesRequestBuilder.MessagesRequestBuilderGetQueryParameters()
-            )
-            if params:
-                if "$select" in params:
-                    query_params.select = params["$select"].split(",")
-                if "$filter" in params:
-                    query_params.filter = params["$filter"]
-                if "$top" in params:
-                    query_params.top = int(params["$top"])
-                if "$search" in params:
-                    query_params.search = params["$search"]
-
-            request_config = (
-                MessagesRequestBuilder.MessagesRequestBuilderGetRequestConfiguration(
-                    query_parameters=query_params,
-                    options=[ResponseHandlerOption(NativeResponseHandler())],
-                )
-            )
             native_response = await self.client.users.by_user_id(user_id).messages.get(
                 request_configuration=request_config
             )
@@ -437,32 +317,14 @@ class MicrosoftGraphApiMail(MicrosoftGraphApiBase):
         self, user_id: str, mailFolder_id: str, params: dict | None = None
     ) -> dict[str, Any]:
         """List messages in a shared mailbox folder."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
-        from msgraph.generated.users.item.mail_folders.item.messages.messages_request_builder import (
-            MessagesRequestBuilder,
+
+        request_config = request_configuration(
+            self.client.users.by_user_id(user_id)
+            .mail_folders.by_mail_folder_id(mailFolder_id)
+            .messages,
+            params,
         )
-
         try:
-            query_params = (
-                MessagesRequestBuilder.MessagesRequestBuilderGetQueryParameters()
-            )
-            if params:
-                if "$select" in params:
-                    query_params.select = params["$select"].split(",")
-                if "$filter" in params:
-                    query_params.filter = params["$filter"]
-                if "$top" in params:
-                    query_params.top = int(params["$top"])
-                if "$search" in params:
-                    query_params.search = params["$search"]
-
-            request_config = (
-                MessagesRequestBuilder.MessagesRequestBuilderGetRequestConfiguration(
-                    query_parameters=query_params,
-                    options=[ResponseHandlerOption(NativeResponseHandler())],
-                )
-            )
             native_response = (
                 await self.client.users.by_user_id(user_id)
                 .mail_folders.by_mail_folder_id(mailFolder_id)
@@ -478,24 +340,12 @@ class MicrosoftGraphApiMail(MicrosoftGraphApiBase):
         self, user_id: str, message_id: str, params: dict | None = None
     ) -> dict[str, Any]:
         """Get a message from a shared mailbox."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
-        from msgraph.generated.users.item.messages.item.message_item_request_builder import (
-            MessageItemRequestBuilder,
+
+        request_config = request_configuration(
+            self.client.users.by_user_id(user_id).messages.by_message_id(message_id),
+            params,
         )
-
         try:
-            query_params = (
-                MessageItemRequestBuilder.MessageItemRequestBuilderGetQueryParameters()
-            )
-            if params:
-                if "$select" in params:
-                    query_params.select = params["$select"].split(",")
-
-            request_config = MessageItemRequestBuilder.MessageItemRequestBuilderGetRequestConfiguration(
-                query_parameters=query_params,
-                options=[ResponseHandlerOption(NativeResponseHandler())],
-            )
             native_response = (
                 await self.client.users.by_user_id(user_id)
                 .messages.by_message_id(message_id)
@@ -518,6 +368,12 @@ class MicrosoftGraphApiMail(MicrosoftGraphApiBase):
             SendMailPostRequestBody,
         )
 
+        request_config = request_configuration(
+            self.client.users.by_user_id(user_id).send_mail,
+            params,
+            "Post",
+            native=False,
+        )
         try:
             request_body = SendMailPostRequestBody()
             request_body.message = graph_model_from_dict(
@@ -525,7 +381,9 @@ class MicrosoftGraphApiMail(MicrosoftGraphApiBase):
             )
             request_body.save_to_sent_items = data.get("saveToSentItems", True)
 
-            await self.client.users.by_user_id(user_id).send_mail.post(request_body)
+            await self.client.users.by_user_id(user_id).send_mail.post(
+                request_body, request_configuration=request_config
+            )
 
             return {"status": "success"}
         except Exception as e:
@@ -536,17 +394,11 @@ class MicrosoftGraphApiMail(MicrosoftGraphApiBase):
         self, chat_id: str, params: dict | None = None
     ) -> dict[str, Any]:
         """List chat messages."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
 
+        request_config = request_configuration(
+            self.client.chats.by_chat_id(chat_id).messages, params
+        )
         try:
-            request_config = self.client.chats.by_chat_id(
-                chat_id
-            ).messages.to_get_request_configuration()
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
-
             native_response = await self.client.chats.by_chat_id(chat_id).messages.get(
                 request_configuration=request_config
             )
@@ -560,19 +412,14 @@ class MicrosoftGraphApiMail(MicrosoftGraphApiBase):
         self, chat_id: str, chatMessage_id: str, params: dict | None = None
     ) -> dict[str, Any]:
         """Get chat message."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
 
+        request_config = request_configuration(
+            self.client.chats.by_chat_id(chat_id).messages.by_chat_message_id(
+                chatMessage_id
+            ),
+            params,
+        )
         try:
-            request_config = (
-                self.client.chats.by_chat_id(chat_id)
-                .messages.by_chat_message_id(chatMessage_id)
-                .to_get_request_configuration()
-            )
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
-
             native_response = (
                 await self.client.chats.by_chat_id(chat_id)
                 .messages.by_chat_message_id(chatMessage_id)
@@ -590,22 +437,16 @@ class MicrosoftGraphApiMail(MicrosoftGraphApiBase):
         self, chat_id: str, data: dict[str, Any], params: dict | None = None
     ) -> dict[str, Any]:
         """Send chat message."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
 
         try:
             message = chat_message_from_dict(data)
         except ValueError as exc:
             return {"error": str(exc)}
 
+        request_config = request_configuration(
+            self.client.chats.by_chat_id(chat_id).messages, params, "Post"
+        )
         try:
-            request_config = self.client.chats.by_chat_id(
-                chat_id
-            ).messages.to_post_request_configuration()
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
-
             native_response = await self.client.chats.by_chat_id(chat_id).messages.post(
                 message, request_configuration=request_config
             )
@@ -619,19 +460,14 @@ class MicrosoftGraphApiMail(MicrosoftGraphApiBase):
         self, team_id: str, channel_id: str, params: dict | None = None
     ) -> dict[str, Any]:
         """List channel messages."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
 
+        request_config = request_configuration(
+            self.client.teams.by_team_id(team_id)
+            .channels.by_channel_id(channel_id)
+            .messages,
+            params,
+        )
         try:
-            request_config = (
-                self.client.teams.by_team_id(team_id)
-                .channels.by_channel_id(channel_id)
-                .messages.to_get_request_configuration()
-            )
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
-
             native_response = (
                 await self.client.teams.by_team_id(team_id)
                 .channels.by_channel_id(channel_id)
@@ -651,20 +487,14 @@ class MicrosoftGraphApiMail(MicrosoftGraphApiBase):
         params: dict | None = None,
     ) -> dict[str, Any]:
         """Get channel message."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
 
+        request_config = request_configuration(
+            self.client.teams.by_team_id(team_id)
+            .channels.by_channel_id(channel_id)
+            .messages.by_chat_message_id(chatMessage_id),
+            params,
+        )
         try:
-            request_config = (
-                self.client.teams.by_team_id(team_id)
-                .channels.by_channel_id(channel_id)
-                .messages.by_chat_message_id(chatMessage_id)
-                .to_get_request_configuration()
-            )
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
-
             native_response = (
                 await self.client.teams.by_team_id(team_id)
                 .channels.by_channel_id(channel_id)
@@ -687,24 +517,20 @@ class MicrosoftGraphApiMail(MicrosoftGraphApiBase):
         params: dict | None = None,
     ) -> dict[str, Any]:
         """Send channel message."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
 
         try:
             message = chat_message_from_dict(data)
         except ValueError as exc:
             return {"error": str(exc)}
 
+        request_config = request_configuration(
+            self.client.teams.by_team_id(team_id)
+            .channels.by_channel_id(channel_id)
+            .messages,
+            params,
+            "Post",
+        )
         try:
-            request_config = (
-                self.client.teams.by_team_id(team_id)
-                .channels.by_channel_id(channel_id)
-                .messages.to_post_request_configuration()
-            )
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
-
             native_response = (
                 await self.client.teams.by_team_id(team_id)
                 .channels.by_channel_id(channel_id)
@@ -720,19 +546,14 @@ class MicrosoftGraphApiMail(MicrosoftGraphApiBase):
         self, chat_id: str, chatMessage_id: str, params: dict | None = None
     ) -> dict[str, Any]:
         """List chat message replies."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
 
+        request_config = request_configuration(
+            self.client.chats.by_chat_id(chat_id)
+            .messages.by_chat_message_id(chatMessage_id)
+            .replies,
+            params,
+        )
         try:
-            request_config = (
-                self.client.chats.by_chat_id(chat_id)
-                .messages.by_chat_message_id(chatMessage_id)
-                .replies.to_get_request_configuration()
-            )
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
-
             native_response = (
                 await self.client.chats.by_chat_id(chat_id)
                 .messages.by_chat_message_id(chatMessage_id)
@@ -754,24 +575,20 @@ class MicrosoftGraphApiMail(MicrosoftGraphApiBase):
         params: dict | None = None,
     ) -> dict[str, Any]:
         """Reply to a chat message."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
 
         try:
             message = chat_message_from_dict(data)
         except ValueError as exc:
             return {"error": str(exc)}
 
+        request_config = request_configuration(
+            self.client.chats.by_chat_id(chat_id)
+            .messages.by_chat_message_id(chatMessage_id)
+            .replies,
+            params,
+            "Post",
+        )
         try:
-            request_config = (
-                self.client.chats.by_chat_id(chat_id)
-                .messages.by_chat_message_id(chatMessage_id)
-                .replies.to_post_request_configuration()
-            )
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
-
             native_response = (
                 await self.client.chats.by_chat_id(chat_id)
                 .messages.by_chat_message_id(chatMessage_id)
@@ -787,14 +604,11 @@ class MicrosoftGraphApiMail(MicrosoftGraphApiBase):
         self, params: dict | None = None
     ) -> dict[str, Any]:
         """List service update messages."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
 
+        request_config = request_configuration(
+            self.client.admin.service_announcement.messages, params
+        )
         try:
-            request_config = self.client.admin.service_announcement.messages.to_get_request_configuration()
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
             native_response = await self.client.admin.service_announcement.messages.get(
                 request_configuration=request_config
             )
@@ -810,16 +624,14 @@ class MicrosoftGraphApiMail(MicrosoftGraphApiBase):
         self, message_id: str, params: dict | None = None
     ) -> dict[str, Any]:
         """Get a specific service update message."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
 
-        try:
-            request_config = self.client.admin.service_announcement.messages.by_service_update_message_id(
+        request_config = request_configuration(
+            self.client.admin.service_announcement.messages.by_service_update_message_id(
                 message_id
-            ).to_get_request_configuration()
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
+            ),
+            params,
+        )
+        try:
             native_response = await self.client.admin.service_announcement.messages.by_service_update_message_id(
                 message_id
             ).get(request_configuration=request_config)
@@ -833,25 +645,19 @@ class MicrosoftGraphApiMail(MicrosoftGraphApiBase):
         self, period: str = "D7", params: dict | None = None
     ) -> dict[str, Any]:
         """Get email activity user detail report."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
 
+        request_config = request_configuration(
+            self.client.reports.get_email_activity_user_detail_with_period(period),
+            params,
+        )
         try:
-            request_config = (
-                self.client.reports.get_email_activity_user_detail_with_period(
-                    period
-                ).to_get_request_configuration()
-            )
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
             native_response = (
                 await self.client.reports.get_email_activity_user_detail_with_period(
                     period
                 ).get(request_configuration=request_config)
             )
             native_response.raise_for_status()
-            return {"content": native_response.text()}
+            return {"content": native_response.text}
         except Exception as e:
             print(f"Operation failed: {type(e).__name__}")
             return {"error": "Operation failed"}
@@ -860,23 +666,18 @@ class MicrosoftGraphApiMail(MicrosoftGraphApiBase):
         self, period: str = "D7", params: dict | None = None
     ) -> dict[str, Any]:
         """Get mailbox usage detail report."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
 
+        request_config = request_configuration(
+            self.client.reports.get_mailbox_usage_detail_with_period(period), params
+        )
         try:
-            request_config = self.client.reports.get_mailbox_usage_detail_with_period(
-                period
-            ).to_get_request_configuration()
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
             native_response = (
                 await self.client.reports.get_mailbox_usage_detail_with_period(
                     period
                 ).get(request_configuration=request_config)
             )
             native_response.raise_for_status()
-            return {"content": native_response.text()}
+            return {"content": native_response.text}
         except Exception as e:
             print(f"Operation failed: {type(e).__name__}")
             return {"error": "Operation failed"}
@@ -889,20 +690,15 @@ class MicrosoftGraphApiMail(MicrosoftGraphApiBase):
         params: dict | None = None,
     ) -> dict[str, Any]:
         """List replies to a Teams channel message."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
 
+        replies = (
+            self.client.teams.by_team_id(team_id)
+            .channels.by_channel_id(channel_id)
+            .messages.by_chat_message_id(chatMessage_id)
+            .replies
+        )
+        request_config = request_configuration(replies, params)
         try:
-            replies = (
-                self.client.teams.by_team_id(team_id)
-                .channels.by_channel_id(channel_id)
-                .messages.by_chat_message_id(chatMessage_id)
-                .replies
-            )
-            request_config = replies.to_get_request_configuration()
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
             native_response = await replies.get(request_configuration=request_config)
             native_response.raise_for_status()
             return native_response.json()
@@ -921,25 +717,20 @@ class MicrosoftGraphApiMail(MicrosoftGraphApiBase):
         params: dict | None = None,
     ) -> dict[str, Any]:
         """Reply to a Teams channel message."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
 
         try:
             message = chat_message_from_dict(data)
         except ValueError as exc:
             return {"error": str(exc)}
 
+        replies = (
+            self.client.teams.by_team_id(team_id)
+            .channels.by_channel_id(channel_id)
+            .messages.by_chat_message_id(chatMessage_id)
+            .replies
+        )
+        request_config = request_configuration(replies, params, "Post")
         try:
-            replies = (
-                self.client.teams.by_team_id(team_id)
-                .channels.by_channel_id(channel_id)
-                .messages.by_chat_message_id(chatMessage_id)
-                .replies
-            )
-            request_config = replies.to_post_request_configuration()
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
             native_response = await replies.post(
                 message, request_configuration=request_config
             )

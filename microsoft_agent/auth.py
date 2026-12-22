@@ -693,13 +693,18 @@ class RequestScopedGraphClient:
     The SDK calls its client factory once per tool call and has no teardown
     step, so each operation opens and closes its own client here. Without
     that, a factory with teardown would be handed to the tools unopened.
+    The account operations get no Graph client: ``login`` has to work before
+    anyone is signed in.
     """
 
     def __getattr__(self, name: str) -> Callable[..., Any]:
+        from microsoft_agent.api.api_client_system import MicrosoftGraphApiSystem
         from microsoft_agent.api_client import MicrosoftGraphApi
 
         if name.startswith("_") or not hasattr(MicrosoftGraphApi, name):
             raise AttributeError(name)
+        if hasattr(MicrosoftGraphApiSystem, name):
+            return getattr(MicrosoftGraphApiSystem(get_auth_manager()), name)
 
         async def call(*args: Any, **kwargs: Any) -> Any:
             async with asynccontextmanager(get_client_dependency)() as client:

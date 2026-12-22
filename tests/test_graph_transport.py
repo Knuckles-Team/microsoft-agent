@@ -54,7 +54,7 @@ def test_graph_transport_uses_shared_tls_profile_without_redirects(monkeypatch) 
         auth_provider_type,
     )
     monkeypatch.setattr(
-        "microsoft_agent.api.api_client_base.GraphRequestAdapter", adapter_type
+        "microsoft_agent.api.api_client_base.SignedInUserAdapter", adapter_type
     )
     monkeypatch.setattr(
         "microsoft_agent.api.api_client_base.GraphServiceClient", graph_client_type
@@ -98,7 +98,7 @@ async def test_graph_transport_closes_client_and_tls_material(monkeypatch) -> No
         MagicMock(),
     )
     monkeypatch.setattr(
-        "microsoft_agent.api.api_client_base.GraphRequestAdapter", MagicMock()
+        "microsoft_agent.api.api_client_base.SignedInUserAdapter", MagicMock()
     )
     monkeypatch.setattr(
         "microsoft_agent.api.api_client_base.GraphServiceClient", MagicMock()

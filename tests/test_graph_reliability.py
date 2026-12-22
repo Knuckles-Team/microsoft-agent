@@ -3,6 +3,7 @@
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
+from _graph_wire import graph_api
 
 from microsoft_agent.api_client import MicrosoftGraphApi
 
@@ -22,112 +23,43 @@ def _native_response(payload: dict | None = None) -> MagicMock:
 
 @pytest.mark.asyncio
 async def test_get_me_accepts_and_applies_query_params() -> None:
-    from msgraph.generated.users.item.user_item_request_builder import (
-        UserItemRequestBuilder,
-    )
+    api, sent = graph_api({"id": "user-1"})
+    params = {"$select": "id,displayName", "$expand": "manager"}
 
-    response = _native_response({"id": "user-1"})
-    client = MagicMock()
-    client.me.get = AsyncMock(return_value=response)
-    api = _api_with_client(client)
+    assert await api.get_me(params=params) == {"id": "user-1"}
 
-    result = await api.get_me(
-        params={"$select": "id,displayName", "$expand": "manager"}
-    )
-
-    assert result == {"id": "user-1"}
-    awaited = client.me.get.await_args
-    assert awaited is not None
-    request_config = awaited.kwargs["request_configuration"]
-    assert isinstance(
-        request_config,
-        UserItemRequestBuilder.UserItemRequestBuilderGetRequestConfiguration,
-    )
-    assert request_config.query_parameters.select == ["id", "displayName"]
-    assert request_config.query_parameters.expand == ["manager"]
+    assert sent[0].url.path == "/v1.0/me"
+    assert dict(sent[0].url.params) == params
 
 
 @pytest.mark.asyncio
 async def test_sharepoint_wrappers_call_generated_request_builders() -> None:
-    from msgraph.generated.sites.item.drives.item.drive_item_request_builder import (
-        DriveItemRequestBuilder,
-    )
-    from msgraph.generated.sites.item.items.item.base_item_item_request_builder import (
-        BaseItemItemRequestBuilder,
-    )
-    from msgraph.generated.sites.item.items.items_request_builder import (
-        ItemsRequestBuilder,
-    )
+    api, sent = graph_api()
+    empty: dict = {"value": []}
 
-    response = _native_response()
-    client = MagicMock()
-    site = client.sites.by_site_id.return_value
-    site.drives.by_drive_id.return_value.get = AsyncMock(return_value=response)
-    site.items.get = AsyncMock(return_value=response)
-    site.items.by_base_item_id.return_value.get = AsyncMock(return_value=response)
-    api = _api_with_client(client)
+    drive = {"$select": "id,name"}
+    assert await api.get_site_drive_by_id("site-1", "drive-1", drive) == empty
+    items = {"$top": "5", "$count": "true"}
+    assert await api.list_site_items("site-1", items) == empty
+    item = {"$expand": "parentReference"}
+    assert await api.get_site_item("site-1", "item-1", item) == empty
 
-    assert await api.get_site_drive_by_id(
-        "site-1", "drive-1", {"$select": "id,name"}
-    ) == {"value": []}
-    assert await api.list_site_items("site-1", {"$top": "5", "$count": "true"}) == {
-        "value": []
-    }
-    assert await api.get_site_item(
-        "site-1", "item-1", {"$expand": "parentReference"}
-    ) == {"value": []}
-
-    drive_awaited = site.drives.by_drive_id.return_value.get.await_args
-    items_awaited = site.items.get.await_args
-    item_awaited = site.items.by_base_item_id.return_value.get.await_args
-    assert drive_awaited is not None
-    assert items_awaited is not None
-    assert item_awaited is not None
-    drive_config = drive_awaited.kwargs["request_configuration"]
-    items_config = items_awaited.kwargs["request_configuration"]
-    item_config = item_awaited.kwargs["request_configuration"]
-    assert isinstance(
-        drive_config,
-        DriveItemRequestBuilder.DriveItemRequestBuilderGetRequestConfiguration,
-    )
-    assert drive_config.query_parameters.select == ["id", "name"]
-    assert isinstance(
-        items_config, ItemsRequestBuilder.ItemsRequestBuilderGetRequestConfiguration
-    )
-    assert items_config.query_parameters.top == 5
-    assert items_config.query_parameters.count is True
-    assert isinstance(
-        item_config,
-        BaseItemItemRequestBuilder.BaseItemItemRequestBuilderGetRequestConfiguration,
-    )
-    assert item_config.query_parameters.expand == ["parentReference"]
+    assert [(r.url.path, dict(r.url.params)) for r in sent] == [
+        ("/v1.0/sites/site-1/drives/drive-1", drive),
+        ("/v1.0/sites/site-1/items", items),
+        ("/v1.0/sites/site-1/items/item-1", item),
+    ]
 
 
 @pytest.mark.asyncio
 async def test_onenote_notebooks_wrapper_applies_collection_params() -> None:
-    from msgraph.generated.users.item.onenote.notebooks.notebooks_request_builder import (
-        NotebooksRequestBuilder,
-    )
+    api, sent = graph_api()
+    params = {"$select": "id,displayName", "$top": "10"}
 
-    response = _native_response()
-    client = MagicMock()
-    client.me.onenote.notebooks.get = AsyncMock(return_value=response)
-    api = _api_with_client(client)
+    assert await api.list_onenote_notebooks(params) == {"value": []}
 
-    result = await api.list_onenote_notebooks(
-        {"$select": "id,displayName", "$top": "10"}
-    )
-
-    assert result == {"value": []}
-    awaited = client.me.onenote.notebooks.get.await_args
-    assert awaited is not None
-    request_config = awaited.kwargs["request_configuration"]
-    assert isinstance(
-        request_config,
-        NotebooksRequestBuilder.NotebooksRequestBuilderGetRequestConfiguration,
-    )
-    assert request_config.query_parameters.select == ["id", "displayName"]
-    assert request_config.query_parameters.top == 10
+    assert sent[0].url.path == "/v1.0/me/onenote/notebooks"
+    assert dict(sent[0].url.params) == params
 
 
 @pytest.mark.asyncio
@@ -234,29 +166,14 @@ async def test_sort_excel_range_posts_to_apply_endpoint() -> None:
 
 @pytest.mark.asyncio
 async def test_list_excel_worksheets_uses_valid_request_configuration() -> None:
-    from msgraph.generated.drives.item.items.item.workbook.worksheets.worksheets_request_builder import (
-        WorksheetsRequestBuilder,
-    )
+    api, sent = graph_api()
+    params = {"$select": "id,name", "Workbook-Session-Id": "session-1"}
 
-    response = _native_response()
-    client = MagicMock()
-    worksheets = client.drives.by_drive_id.return_value.items.by_drive_item_id.return_value.workbook.worksheets
-    worksheets.get = AsyncMock(return_value=response)
-    api = _api_with_client(client)
+    assert await api.list_excel_worksheets("drive-1", "item-1", params) == {"value": []}
 
-    result = await api.list_excel_worksheets(
-        "drive-1", "item-1", {"$select": "id,name"}
-    )
-
-    assert result == {"value": []}
-    awaited = worksheets.get.await_args
-    assert awaited is not None
-    request_config = awaited.kwargs["request_configuration"]
-    assert isinstance(
-        request_config,
-        WorksheetsRequestBuilder.WorksheetsRequestBuilderGetRequestConfiguration,
-    )
-    assert request_config.query_parameters.select == ["id", "name"]
+    assert sent[0].url.path == "/v1.0/drives/drive-1/items/item-1/workbook/worksheets"
+    assert dict(sent[0].url.params) == {"$select": "id,name"}
+    assert sent[0].headers["Workbook-Session-Id"] == "session-1"
 
 
 @pytest.mark.spec("CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R001")

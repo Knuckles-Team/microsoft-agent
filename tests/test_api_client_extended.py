@@ -4,6 +4,7 @@ from typing import Any
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
+from _graph_wire import graph_client
 
 from microsoft_agent.api_client import MicrosoftGraphApi
 
@@ -68,6 +69,7 @@ class TestMicrosoftGraphApi:
                 api = MicrosoftGraphApi(mock_auth_manager)
                 result = api.login(force=True)
                 assert result == "Authentication successful"
+                mock_auth_manager.login.assert_called_once()
 
     def test_logout(self, mock_auth_manager):
         """Test logout."""
@@ -199,9 +201,7 @@ class TestMailOperations:
                 result = await api.list_mail_messages()
                 assert result == {"value": []}
 
-    async def test_list_mail_messages_with_params(
-        self, mock_auth_manager, mock_native_response
-    ):
+    async def test_list_mail_messages_with_params(self, mock_auth_manager):
         """Test list_mail_messages with query parameters."""
         mock_auth_manager.get_token.return_value = "test_token"
         mock_auth_manager.get_current_account.return_value = {
@@ -210,16 +210,16 @@ class TestMailOperations:
 
         params = {"$select": "id,subject", "$top": "10", "$filter": "isRead eq false"}
 
+        client, sent = graph_client()
         with patch(
-            "microsoft_agent.api.api_client_base.GraphServiceClient"
-        ) as mock_client_class:
-            mock_client = MagicMock()
-            mock_client.me.messages.get = AsyncMock(return_value=mock_native_response)
-            mock_client_class.return_value = mock_client
-
+            "microsoft_agent.api.api_client_base.GraphServiceClient",
+            return_value=client,
+        ):
             api = MicrosoftGraphApi(mock_auth_manager)
             result = await api.list_mail_messages(params=params)
-            assert result == {"value": []}
+        assert result == {"value": []}
+        assert sent[0].url.path == "/v1.0/me/messages"
+        assert dict(sent[0].url.params) == params
 
     async def test_list_mail_messages_error(self, mock_auth_manager):
         """Test list_mail_messages with error."""
@@ -598,9 +598,7 @@ class TestAttachmentOperations:
 class TestParameterHandling:
     """Test parameter handling in API methods."""
 
-    async def test_boolean_count_parameter(
-        self, mock_auth_manager, mock_native_response
-    ):
+    async def test_boolean_count_parameter(self, mock_auth_manager):
         """Test boolean count parameter handling."""
         mock_auth_manager.get_token.return_value = "test_token"
         mock_auth_manager.get_current_account.return_value = {
@@ -609,20 +607,18 @@ class TestParameterHandling:
 
         params = {"$count": "true"}
 
+        client, sent = graph_client()
         with patch(
-            "microsoft_agent.api.api_client_base.GraphServiceClient"
-        ) as mock_client_class:
-            mock_client = MagicMock()
-            mock_client.me.messages.get = AsyncMock(return_value=mock_native_response)
-            mock_client_class.return_value = mock_client
-
+            "microsoft_agent.api.api_client_base.GraphServiceClient",
+            return_value=client,
+        ):
             api = MicrosoftGraphApi(mock_auth_manager)
             result = await api.list_mail_messages(params=params)
-            assert result == {"value": []}
+        assert result == {"value": []}
+        assert sent[0].url.path == "/v1.0/me/messages"
+        assert dict(sent[0].url.params) == {"$count": "true"}
 
-    async def test_orderby_parameter_splitting(
-        self, mock_auth_manager, mock_native_response
-    ):
+    async def test_orderby_parameter_splitting(self, mock_auth_manager):
         """Test orderby parameter splitting."""
         mock_auth_manager.get_token.return_value = "test_token"
         mock_auth_manager.get_current_account.return_value = {
@@ -631,16 +627,16 @@ class TestParameterHandling:
 
         params = {"$orderby": "receivedDateTime desc,subject asc"}
 
+        client, sent = graph_client()
         with patch(
-            "microsoft_agent.api.api_client_base.GraphServiceClient"
-        ) as mock_client_class:
-            mock_client = MagicMock()
-            mock_client.me.messages.get = AsyncMock(return_value=mock_native_response)
-            mock_client_class.return_value = mock_client
-
+            "microsoft_agent.api.api_client_base.GraphServiceClient",
+            return_value=client,
+        ):
             api = MicrosoftGraphApi(mock_auth_manager)
             result = await api.list_mail_messages(params=params)
-            assert result == {"value": []}
+        assert result == {"value": []}
+        assert sent[0].url.path == "/v1.0/me/messages"
+        assert dict(sent[0].url.params) == params
 
 
 @pytest.mark.asyncio
@@ -1016,7 +1012,7 @@ class TestRequestPayloadPropagation:
             assert meeting.allow_attendee_to_enable_mic is True
 
     async def test_list_online_meetings_propagates_query_filters(
-        self, mock_auth_manager, mock_native_response
+        self, mock_auth_manager
     ):
         """Online meeting lookup forwards documented OData filters and projection."""
         mock_auth_manager.get_token.return_value = "test_token"
@@ -1032,28 +1028,18 @@ class TestRequestPayloadPropagation:
             "Accept-Language": "en-US",
         }
 
+        client, sent = graph_client()
         with patch(
-            "microsoft_agent.api.api_client_base.GraphServiceClient"
-        ) as mock_client_class:
-            mock_client = MagicMock()
-            mock_client.me.online_meetings.get = AsyncMock(
-                return_value=mock_native_response
-            )
-            mock_client_class.return_value = mock_client
-
+            "microsoft_agent.api.api_client_base.GraphServiceClient",
+            return_value=client,
+        ):
             api = MicrosoftGraphApi(mock_auth_manager)
             assert await api.list_online_meetings(params) == {"value": []}
 
-        awaited_call = mock_client.me.online_meetings.get.await_args
-        assert awaited_call is not None
-        request_config = awaited_call.kwargs["request_configuration"]
-        query = request_config.query_parameters
-        assert query.filter == params["$filter"]
-        assert query.select == ["id", "subject", "joinWebUrl", "joinMeetingIdSettings"]
-        assert query.expand == ["participants"]
-        assert query.top == 5
-        assert query.count is True
-        assert request_config.headers.get("Accept-Language") == {"en-US"}
+        assert sent[0].url.path == "/v1.0/me/onlineMeetings"
+        language = params.pop("Accept-Language")
+        assert dict(sent[0].url.params) == params
+        assert sent[0].headers["Accept-Language"] == language
 
     async def test_find_meeting_times_propagates_payload(
         self, mock_auth_manager, mock_native_response
@@ -1319,8 +1305,8 @@ class TestRequestPayloadPropagation:
         assert updated.start_date_time.isoformat() == "2026-07-20T09:00:00+00:00"
         assert updated.applied_categories.additional_data["category3"] is True
         update_config = update_call.kwargs["request_configuration"]
-        update_config.headers.add.assert_any_call("If-Match", 'W/"task-etag"')
-        update_config.headers.add.assert_any_call("Prefer", "return=representation")
+        assert update_config.headers.get("If-Match") == {'W/"task-etag"'}
+        assert update_config.headers.get("Prefer") == {"return=representation"}
 
         details = details_call.args[0]
         assert details.preview_type.value == "checklist"
@@ -1328,8 +1314,8 @@ class TestRequestPayloadPropagation:
             "Run smoke tests"
         )
         details_config = details_call.kwargs["request_configuration"]
-        details_config.headers.add.assert_any_call("If-Match", 'W/"details-etag"')
-        details_config.headers.add.assert_any_call("Prefer", "return=representation")
+        assert details_config.headers.get("If-Match") == {'W/"details-etag"'}
+        assert details_config.headers.get("Prefer") == {"return=representation"}
 
     async def test_planner_update_rejects_missing_or_unsafe_etag(
         self, mock_auth_manager
@@ -1886,7 +1872,7 @@ class TestRequestPayloadPropagation:
             "microsoft_agent.api.api_client_base.GraphServiceClient"
         ) as mock_client_class:
             mock_client = MagicMock()
-            place_item = mock_client.places.by_place_id.return_value.graph_room
+            place_item = mock_client.places.by_place_id.return_value
             subject_requests = mock_client.privacy.subject_rights_requests
             containers = mock_client.storage.file_storage.containers
             connections = mock_client.external.connections

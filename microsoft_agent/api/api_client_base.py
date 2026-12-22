@@ -1,4 +1,3 @@
-from abc import ABC, abstractmethod
 from urllib.parse import urlparse
 
 import httpx
@@ -6,28 +5,24 @@ from kiota_authentication_azure.azure_identity_authentication_provider import (
     AzureIdentityAuthenticationProvider,
 )
 from msgraph import GraphServiceClient
-from msgraph.graph_request_adapter import GraphRequestAdapter
 from scion_sdk.exceptions import AuthError
 from scion_sdk.http.client import build_http_client
 from scion_sdk.http.options import HttpClientOptions
 from scion_sdk.http.retry import RetryPolicy
-from scion_sdk.mcp.destructive import destructive_operation
 from scion_sdk.tls.profile import ResolvedTLSProfile
 from scion_sdk.tls.resolve import resolve_tls_profile
 
+from microsoft_agent.api._graph_requests import SignedInUserAdapter
+from microsoft_agent.api.api_client_system import MicrosoftGraphApiSystem
 from microsoft_agent.auth import AuthManager
 from microsoft_agent.credential_adapter import AuthManagerCredential
 
 
-class MicrosoftGraphApiBase(ABC):
-    # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
-    @destructive_operation
-    @abstractmethod
-    def verify_login(self) -> str:
-        """Return the authenticated status for the composed client."""
+class MicrosoftGraphApiBase(MicrosoftGraphApiSystem):
+    """The account operations plus a signed-in Graph client."""
 
     def __init__(self, auth_manager: AuthManager):
-        self.auth_manager = auth_manager
+        super().__init__(auth_manager)
         self.credential = AuthManagerCredential(auth_manager)
         status = self.verify_login()
         if "Not authenticated" in status:
@@ -65,7 +60,7 @@ class MicrosoftGraphApiBase(ABC):
             self.tls_profile.cleanup()
             self.tls_profile = None
             raise
-        request_adapter = GraphRequestAdapter(
+        request_adapter = SignedInUserAdapter(
             authentication_provider,
             client=self._http_client,
         )
