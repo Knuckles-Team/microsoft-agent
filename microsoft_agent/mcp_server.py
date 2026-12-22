@@ -76,7 +76,7 @@ def register_kg_tools(mcp: FastMCP):
             raise ValueError("Invalid params_json") from exc
         if not isinstance(params, dict):
             raise ValueError("params_json must contain an object")
-        unsupported = set(params) - {"$top", "$filter", "$orderby", "$skiptoken"}
+        unsupported = set(params) - {"$top", "$filter", "$orderby", "$skip"}
         if unsupported:
             raise ValueError("params_json contains unsupported projection options")
         try:

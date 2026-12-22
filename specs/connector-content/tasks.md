@@ -9,3 +9,5 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Tasks run p
 - [x] T003 [US2] CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R003 The pack extends only the core ontology.
 - [ ] T004 CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R004 Serve the surface through the package aggregator: keep the declaration module as the re-export, keep the served surface byte-identical and bind the differential test.
 - [ ] T005 [US1] CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005 Closed output models and explicit tool effects: one effect-declaration mechanism, closed named output models for configuration and credential-capable reads, and the enumeration table over every served tool.
+- [x] T006 [US1] CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R006 Every Graph operation sends its request through one configuration helper, and no parameter is dropped.
+- [x] T007 [US1] CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R007 The account operations run without a Graph client.

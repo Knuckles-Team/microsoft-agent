@@ -9,7 +9,6 @@ from typing import Any
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
-from kiota_abstractions.headers_collection import HeadersCollection
 from kiota_abstractions.method import Method
 from pydantic import ValidationError
 
@@ -82,9 +81,6 @@ async def test_onenote_create_sends_raw_html_request(mock_auth_manager) -> None:
     pages = MagicMock()
     pages.url_template = "{+baseurl}/me/onenote/pages"
     pages.path_parameters = {"baseurl": "https://graph.microsoft.com/v1.0"}
-    pages.to_post_request_configuration.return_value = MagicMock(
-        options=[], headers=HeadersCollection(), query_parameters=None
-    )
     pages.request_adapter.send_async = AsyncMock(return_value=native)
     client = MagicMock()
     client.me.onenote.pages = pages
@@ -109,7 +105,6 @@ async def test_sharepoint_site_by_path_uses_current_sdk_builder(
     client = MagicMock()
     site = client.sites.by_site_id.return_value
     by_path = site.get_by_path_with_path.return_value
-    by_path.to_get_request_configuration.return_value = MagicMock(options=[])
     by_path.get = AsyncMock(return_value=mock_native_response)
     api = authenticated_api(mock_auth_manager, client)
 
@@ -137,7 +132,6 @@ async def test_sharepoint_delta_can_resume_and_exhaust_pages(mock_auth_manager) 
     first = MagicMock()
     first.get = AsyncMock(return_value=first_response)
     second = MagicMock()
-    second.to_get_request_configuration.return_value = MagicMock(options=[])
     second.get = AsyncMock(return_value=second_response)
     client = MagicMock()
     client.sites.delta.with_url.side_effect = [first, second]
@@ -237,12 +231,10 @@ async def test_print_graph_methods_use_real_sdk_root_and_typed_bodies(
     job_response.json.return_value = {"id": "job-1"}
     jobs.post = AsyncMock(return_value=job_response)
     session_builder = jobs.by_print_job_id.return_value.documents.by_print_document_id.return_value.create_upload_session
-    session_builder.to_post_request_configuration.return_value = MagicMock(options=[])
     session_response = MagicMock()
     session_response.json.return_value = {"uploadUrl": "opaque"}
     session_builder.post = AsyncMock(return_value=session_response)
     start = jobs.by_print_job_id.return_value.start
-    start.to_post_request_configuration.return_value = MagicMock(options=[])
     start_response = MagicMock()
     start_response.json.return_value = {"state": "processing"}
     start.post = AsyncMock(return_value=start_response)

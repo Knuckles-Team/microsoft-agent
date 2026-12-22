@@ -1,11 +1,26 @@
+"""Account operations: they work before anyone is signed in."""
+
+import sys
 from typing import Any
 
 from scion_sdk.mcp.destructive import destructive_operation
 
-from microsoft_agent.api.api_client_base import MicrosoftGraphApiBase
+from microsoft_agent.auth import AuthManager
+from microsoft_agent.settings import get_settings
 
 
-class MicrosoftGraphApiSystem(MicrosoftGraphApiBase):
+def _show_login_prompt(message: str) -> None:
+    """Show a device-login prompt; stdout belongs to the MCP transport."""
+    print(message, file=sys.stderr)
+
+
+# Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R007
+class MicrosoftGraphApiSystem:
+    """Sign in, sign out and list accounts. No Graph client is needed."""
+
+    def __init__(self, auth_manager: AuthManager):
+        self.auth_manager = auth_manager
+
     # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
     @destructive_operation
     def login(self, force: bool = False) -> str:
@@ -15,7 +30,9 @@ class MicrosoftGraphApiSystem(MicrosoftGraphApiBase):
             if token:
                 return "Already authenticated."
 
-        return self.auth_manager.login()
+        return self.auth_manager.login(
+            method=get_settings().login_method, callback=_show_login_prompt
+        )
 
     # Row: CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005
     @destructive_operation
@@ -44,8 +61,10 @@ class MicrosoftGraphApiSystem(MicrosoftGraphApiBase):
     def search_tools(self, query: str, limit: int = 10) -> dict[str, Any]:
         """Search the operations by name; ``truncated`` says the limit was reached."""
 
+        from microsoft_agent.api_client import MicrosoftGraphApi
+
         matches = []
-        for name in dir(self):
+        for name in dir(MicrosoftGraphApi):
             if name.startswith("_"):
                 continue
             if query.lower() in name.lower():

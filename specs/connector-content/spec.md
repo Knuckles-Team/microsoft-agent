@@ -45,12 +45,16 @@ The fleet operator and the engine rely on this behaviour of ``: its pack adds te
 - **FR-001**: Default content. Rows: `CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R001`.
 - **FR-002**: The pack extends only the core ontology. Rows: `CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R003`.
 - **FR-003**: Closed output models and explicit tool effects. Rows: `CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005`.
+- **FR-004**: Every Graph operation sends its request and drops no parameter. Rows: `CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R006`.
+- **FR-005**: The account operations work before anyone is signed in. Rows: `CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R007`.
 
 ## Success Criteria
 
 - **SC-001**: `resources/list` includes `skill://` and `ontology://`; `prompts/list` includes each packaged prompt. Rows: `CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R001`.
 - **SC-002**: The served Turtle declares none of the listed core terms. Rows: `CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R003`.
 - **SC-003**: every read tool returning configuration or credential-capable data has a closed named output model; value-bearing tools are destructive; every write tool is explicitly declared destructive. Rows: `CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005`.
+- **SC-004**: Every Graph operation sends one request through the real SDK client, and each parameter is in the request or refused. Rows: `CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R006`.
+- **SC-005**: The served login succeeds from a signed-out state. Rows: `CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R007`.
 
 ## Assumptions
 
@@ -95,3 +99,5 @@ The Microsoft Graph classes join with the classes other fleet connectors serve t
 | FR-001 | `CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R001` | plan.md Production caller chain | T-001 | tests/test_default_content_surfaces.py::test_default_content_surfaces |
 | FR-002 | `CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R003` | plan.md Production caller chain | T-003 | tests/test_ontology_extends_core.py::test_pack_declares_no_core_term |
 | FR-003 | `CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R005` | plan.md Production caller chain | T-005 | tests/test_served_effects.py::test_every_served_tool_declares_its_effect |
+| FR-004 | `CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R006` | plan.md Production caller chain | T-006 | tests/test_graph_requests.py::test_every_operation_sends_one_graph_request |
+| FR-005 | `CONN-MICROSOFT-AGENT-CONNECTOR-CONTENT-R007` | plan.md Production caller chain | T-007 | tests/test_account_operations.py::test_the_served_login_signs_in_from_a_signed_out_state |

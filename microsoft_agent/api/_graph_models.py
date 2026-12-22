@@ -68,12 +68,23 @@ def chat_message_from_dict(data: dict[str, Any]) -> Any:
     return message
 
 
+_PLANNER_ETAG_PARAMS = ("If-Match", "ifMatch", "etag")
+
+
+def without_planner_etag(params: dict[str, Any] | None) -> dict[str, Any]:
+    """The other ``params`` entries: the entity tag is sent on its own."""
+
+    return {k: v for k, v in (params or {}).items() if k not in _PLANNER_ETAG_PARAMS}
+
+
 def validated_planner_etag(etag: str | None, params: dict[str, Any] | None) -> str:
     """Return a bounded Planner entity tag for the required If-Match header."""
 
     candidate: Any = etag
     if candidate is None and params:
-        candidate = params.get("If-Match", params.get("ifMatch", params.get("etag")))
+        candidate = next(
+            (params[name] for name in _PLANNER_ETAG_PARAMS if name in params), None
+        )
     if not isinstance(candidate, str):
         raise ValueError("A Planner ETag is required for the If-Match header")
     candidate = candidate.strip()

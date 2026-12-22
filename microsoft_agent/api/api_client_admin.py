@@ -5,6 +5,7 @@ from scion_sdk.mcp.destructive import destructive_operation
 from microsoft_agent.api._graph_models import (
     graph_model_from_dict,
 )
+from microsoft_agent.api._graph_requests import request_configuration
 from microsoft_agent.api.api_client_base import MicrosoftGraphApiBase
 from microsoft_agent.output_models import (
     DomainDnsRecord,
@@ -17,14 +18,11 @@ from microsoft_agent.tool_effects import http_verb
 class MicrosoftGraphApiAdmin(MicrosoftGraphApiBase):
     async def list_service_health(self, params: dict | None = None) -> dict[str, Any]:
         """List service health overviews."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
 
+        request_config = request_configuration(
+            self.client.admin.service_announcement.health_overviews, params
+        )
         try:
-            request_config = self.client.admin.service_announcement.health_overviews.to_get_request_configuration()
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
             native_response = (
                 await self.client.admin.service_announcement.health_overviews.get(
                     request_configuration=request_config
@@ -40,16 +38,14 @@ class MicrosoftGraphApiAdmin(MicrosoftGraphApiBase):
         self, service_name: str, params: dict | None = None
     ) -> dict[str, Any]:
         """Get service health for a specific service."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
 
-        try:
-            request_config = self.client.admin.service_announcement.health_overviews.by_service_health_id(
+        request_config = request_configuration(
+            self.client.admin.service_announcement.health_overviews.by_service_health_id(
                 service_name
-            ).to_get_request_configuration()
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
+            ),
+            params,
+        )
+        try:
             native_response = await self.client.admin.service_announcement.health_overviews.by_service_health_id(
                 service_name
             ).get(request_configuration=request_config)
@@ -63,14 +59,11 @@ class MicrosoftGraphApiAdmin(MicrosoftGraphApiBase):
         self, params: dict | None = None
     ) -> dict[str, Any]:
         """List service health issues."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
 
+        request_config = request_configuration(
+            self.client.admin.service_announcement.issues, params
+        )
         try:
-            request_config = self.client.admin.service_announcement.issues.to_get_request_configuration()
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
             native_response = await self.client.admin.service_announcement.issues.get(
                 request_configuration=request_config
             )
@@ -84,16 +77,14 @@ class MicrosoftGraphApiAdmin(MicrosoftGraphApiBase):
         self, issue_id: str, params: dict | None = None
     ) -> dict[str, Any]:
         """Get a specific service health issue."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
 
-        try:
-            request_config = self.client.admin.service_announcement.issues.by_service_health_issue_id(
+        request_config = request_configuration(
+            self.client.admin.service_announcement.issues.by_service_health_issue_id(
                 issue_id
-            ).to_get_request_configuration()
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
+            ),
+            params,
+        )
+        try:
             native_response = await self.client.admin.service_announcement.issues.by_service_health_issue_id(
                 issue_id
             ).get(request_configuration=request_config)
@@ -105,14 +96,9 @@ class MicrosoftGraphApiAdmin(MicrosoftGraphApiBase):
 
     async def list_organization(self, params: dict | None = None) -> dict[str, Any]:
         """List organization properties."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
 
+        request_config = request_configuration(self.client.organization, params)
         try:
-            request_config = self.client.organization.to_get_request_configuration()
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
             native_response = await self.client.organization.get(
                 request_configuration=request_config
             )
@@ -126,16 +112,11 @@ class MicrosoftGraphApiAdmin(MicrosoftGraphApiBase):
         self, org_id: str, params: dict | None = None
     ) -> dict[str, Any]:
         """Get organization by ID."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
 
+        request_config = request_configuration(
+            self.client.organization.by_organization_id(org_id), params
+        )
         try:
-            request_config = self.client.organization.by_organization_id(
-                org_id
-            ).to_get_request_configuration()
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
             native_response = await self.client.organization.by_organization_id(
                 org_id
             ).get(request_configuration=request_config)
@@ -152,18 +133,13 @@ class MicrosoftGraphApiAdmin(MicrosoftGraphApiBase):
         self, org_id: str, data: dict[str, Any], params: dict | None = None
     ) -> dict[str, Any]:
         """Update organization properties."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
         from msgraph.generated.models.organization import Organization
 
+        request_config = request_configuration(
+            self.client.organization.by_organization_id(org_id), params, "Patch"
+        )
         try:
             org = graph_model_from_dict(data, Organization)
-            request_config = self.client.organization.by_organization_id(
-                org_id
-            ).to_patch_request_configuration()
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
             native_response = await self.client.organization.by_organization_id(
                 org_id
             ).patch(org, request_configuration=request_config)
@@ -175,14 +151,9 @@ class MicrosoftGraphApiAdmin(MicrosoftGraphApiBase):
 
     async def list_domains(self, params: dict | None = None) -> dict[str, Any]:
         """List tenant domains."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
 
+        request_config = request_configuration(self.client.domains, params)
         try:
-            request_config = self.client.domains.to_get_request_configuration()
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
             native_response = await self.client.domains.get(
                 request_configuration=request_config
             )
@@ -196,16 +167,11 @@ class MicrosoftGraphApiAdmin(MicrosoftGraphApiBase):
         self, domain_id: str, params: dict | None = None
     ) -> dict[str, Any]:
         """Get domain details."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
 
+        request_config = request_configuration(
+            self.client.domains.by_domain_id(domain_id), params
+        )
         try:
-            request_config = self.client.domains.by_domain_id(
-                domain_id
-            ).to_get_request_configuration()
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
             native_response = await self.client.domains.by_domain_id(domain_id).get(
                 request_configuration=request_config
             )
@@ -221,16 +187,11 @@ class MicrosoftGraphApiAdmin(MicrosoftGraphApiBase):
         self, data: dict[str, Any], params: dict | None = None
     ) -> dict[str, Any]:
         """Add a domain to the tenant."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
         from msgraph.generated.models.domain import Domain
 
+        request_config = request_configuration(self.client.domains, params, "Post")
         try:
             domain = graph_model_from_dict(data, Domain)
-            request_config = self.client.domains.to_post_request_configuration()
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
             native_response = await self.client.domains.post(
                 domain, request_configuration=request_config
             )
@@ -246,16 +207,11 @@ class MicrosoftGraphApiAdmin(MicrosoftGraphApiBase):
         self, domain_id: str, params: dict | None = None
     ) -> dict[str, Any]:
         """Delete a domain."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
 
+        request_config = request_configuration(
+            self.client.domains.by_domain_id(domain_id), params, "Delete"
+        )
         try:
-            request_config = self.client.domains.by_domain_id(
-                domain_id
-            ).to_delete_request_configuration()
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
             native_response = await self.client.domains.by_domain_id(domain_id).delete(
                 request_configuration=request_config
             )
@@ -271,16 +227,11 @@ class MicrosoftGraphApiAdmin(MicrosoftGraphApiBase):
         self, domain_id: str, params: dict | None = None
     ) -> dict[str, Any]:
         """Verify domain ownership."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
 
+        request_config = request_configuration(
+            self.client.domains.by_domain_id(domain_id).verify, params, "Post"
+        )
         try:
-            request_config = self.client.domains.by_domain_id(
-                domain_id
-            ).verify.to_post_request_configuration()
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
             native_response = await self.client.domains.by_domain_id(
                 domain_id
             ).verify.post(request_configuration=request_config)
@@ -296,16 +247,12 @@ class MicrosoftGraphApiAdmin(MicrosoftGraphApiBase):
         self, domain_id: str, params: dict | None = None
     ) -> dict[str, Any]:
         """List domain service configuration DNS records."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
 
+        request_config = request_configuration(
+            self.client.domains.by_domain_id(domain_id).service_configuration_records,
+            params,
+        )
         try:
-            request_config = self.client.domains.by_domain_id(
-                domain_id
-            ).service_configuration_records.to_get_request_configuration()
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
             native_response = await self.client.domains.by_domain_id(
                 domain_id
             ).service_configuration_records.get(request_configuration=request_config)
@@ -318,16 +265,9 @@ class MicrosoftGraphApiAdmin(MicrosoftGraphApiBase):
 
     async def list_security_alerts(self, params: dict | None = None) -> dict[str, Any]:
         """List security alerts (v2)."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
 
+        request_config = request_configuration(self.client.security.alerts_v2, params)
         try:
-            request_config = (
-                self.client.security.alerts_v2.to_get_request_configuration()
-            )
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
             native_response = await self.client.security.alerts_v2.get(
                 request_configuration=request_config
             )
@@ -341,16 +281,11 @@ class MicrosoftGraphApiAdmin(MicrosoftGraphApiBase):
         self, alert_id: str, params: dict | None = None
     ) -> dict[str, Any]:
         """Get a specific security alert."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
 
+        request_config = request_configuration(
+            self.client.security.alerts_v2.by_alert_id(alert_id), params
+        )
         try:
-            request_config = self.client.security.alerts_v2.by_alert_id(
-                alert_id
-            ).to_get_request_configuration()
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
             native_response = await self.client.security.alerts_v2.by_alert_id(
                 alert_id
             ).get(request_configuration=request_config)
@@ -366,18 +301,13 @@ class MicrosoftGraphApiAdmin(MicrosoftGraphApiBase):
         self, alert_id: str, data: dict[str, Any], params: dict | None = None
     ) -> dict[str, Any]:
         """Update a security alert (e.g. change status, assign)."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
         from msgraph.generated.models.security.alert import Alert
 
+        request_config = request_configuration(
+            self.client.security.alerts_v2.by_alert_id(alert_id), params, "Patch"
+        )
         try:
             alert = graph_model_from_dict(data, Alert)
-            request_config = self.client.security.alerts_v2.by_alert_id(
-                alert_id
-            ).to_patch_request_configuration()
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
             native_response = await self.client.security.alerts_v2.by_alert_id(
                 alert_id
             ).patch(alert, request_configuration=request_config)
@@ -391,16 +321,9 @@ class MicrosoftGraphApiAdmin(MicrosoftGraphApiBase):
         self, params: dict | None = None
     ) -> dict[str, Any]:
         """List security incidents."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
 
+        request_config = request_configuration(self.client.security.incidents, params)
         try:
-            request_config = (
-                self.client.security.incidents.to_get_request_configuration()
-            )
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
             native_response = await self.client.security.incidents.get(
                 request_configuration=request_config
             )
@@ -414,16 +337,11 @@ class MicrosoftGraphApiAdmin(MicrosoftGraphApiBase):
         self, incident_id: str, params: dict | None = None
     ) -> dict[str, Any]:
         """Get a specific security incident."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
 
+        request_config = request_configuration(
+            self.client.security.incidents.by_incident_id(incident_id), params
+        )
         try:
-            request_config = self.client.security.incidents.by_incident_id(
-                incident_id
-            ).to_get_request_configuration()
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
             native_response = await self.client.security.incidents.by_incident_id(
                 incident_id
             ).get(request_configuration=request_config)
@@ -439,18 +357,13 @@ class MicrosoftGraphApiAdmin(MicrosoftGraphApiBase):
         self, incident_id: str, data: dict[str, Any], params: dict | None = None
     ) -> dict[str, Any]:
         """Update a security incident."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
         from msgraph.generated.models.security.incident import Incident
 
+        request_config = request_configuration(
+            self.client.security.incidents.by_incident_id(incident_id), params, "Patch"
+        )
         try:
             incident = graph_model_from_dict(data, Incident)
-            request_config = self.client.security.incidents.by_incident_id(
-                incident_id
-            ).to_patch_request_configuration()
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
             native_response = await self.client.security.incidents.by_incident_id(
                 incident_id
             ).patch(incident, request_configuration=request_config)
@@ -466,18 +379,17 @@ class MicrosoftGraphApiAdmin(MicrosoftGraphApiBase):
         self, data: dict[str, Any], params: dict | None = None
     ) -> dict[str, Any]:
         """Run an advanced hunting query."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
         from msgraph.generated.security.microsoft_graph_security_run_hunting_query.run_hunting_query_post_request_body import (
             RunHuntingQueryPostRequestBody,
         )
 
+        request_config = request_configuration(
+            self.client.security.microsoft_graph_security_run_hunting_query,
+            params,
+            "Post",
+        )
         try:
             body = graph_model_from_dict(data, RunHuntingQueryPostRequestBody)
-            request_config = self.client.security.microsoft_graph_security_run_hunting_query.to_post_request_configuration()
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
             native_response = await self.client.security.microsoft_graph_security_run_hunting_query.post(
                 body, request_configuration=request_config
             )
@@ -489,16 +401,11 @@ class MicrosoftGraphApiAdmin(MicrosoftGraphApiBase):
 
     async def list_directory_audits(self, params: dict | None = None) -> dict[str, Any]:
         """List directory audit logs."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
 
+        request_config = request_configuration(
+            self.client.audit_logs.directory_audits, params
+        )
         try:
-            request_config = (
-                self.client.audit_logs.directory_audits.to_get_request_configuration()
-            )
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
             native_response = await self.client.audit_logs.directory_audits.get(
                 request_configuration=request_config
             )
@@ -512,18 +419,12 @@ class MicrosoftGraphApiAdmin(MicrosoftGraphApiBase):
         self, audit_id: str, params: dict | None = None
     ) -> dict[str, Any]:
         """Get a specific directory audit entry."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
 
+        request_config = request_configuration(
+            self.client.audit_logs.directory_audits.by_directory_audit_id(audit_id),
+            params,
+        )
         try:
-            request_config = (
-                self.client.audit_logs.directory_audits.by_directory_audit_id(
-                    audit_id
-                ).to_get_request_configuration()
-            )
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
             native_response = (
                 await self.client.audit_logs.directory_audits.by_directory_audit_id(
                     audit_id
@@ -539,14 +440,11 @@ class MicrosoftGraphApiAdmin(MicrosoftGraphApiBase):
         self, params: dict | None = None
     ) -> dict[str, Any]:
         """List conditional access policies."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
 
+        request_config = request_configuration(
+            self.client.identity.conditional_access.policies, params
+        )
         try:
-            request_config = self.client.identity.conditional_access.policies.to_get_request_configuration()
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
             native_response = (
                 await self.client.identity.conditional_access.policies.get(
                     request_configuration=request_config
@@ -562,16 +460,14 @@ class MicrosoftGraphApiAdmin(MicrosoftGraphApiBase):
         self, policy_id: str, params: dict | None = None
     ) -> dict[str, Any]:
         """Get a specific conditional access policy."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
 
-        try:
-            request_config = self.client.identity.conditional_access.policies.by_conditional_access_policy_id(
+        request_config = request_configuration(
+            self.client.identity.conditional_access.policies.by_conditional_access_policy_id(
                 policy_id
-            ).to_get_request_configuration()
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
+            ),
+            params,
+        )
+        try:
             native_response = await self.client.identity.conditional_access.policies.by_conditional_access_policy_id(
                 policy_id
             ).get(request_configuration=request_config)
@@ -588,18 +484,15 @@ class MicrosoftGraphApiAdmin(MicrosoftGraphApiBase):
         self, data: dict[str, Any], params: dict | None = None
     ) -> dict[str, Any]:
         """Create a conditional access policy."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
         from msgraph.generated.models.conditional_access_policy import (
             ConditionalAccessPolicy,
         )
 
+        request_config = request_configuration(
+            self.client.identity.conditional_access.policies, params, "Post"
+        )
         try:
             policy = graph_model_from_dict(data, ConditionalAccessPolicy)
-            request_config = self.client.identity.conditional_access.policies.to_post_request_configuration()
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
             native_response = (
                 await self.client.identity.conditional_access.policies.post(
                     policy, request_configuration=request_config
@@ -618,20 +511,19 @@ class MicrosoftGraphApiAdmin(MicrosoftGraphApiBase):
         self, policy_id: str, data: dict[str, Any], params: dict | None = None
     ) -> dict[str, Any]:
         """Update a conditional access policy."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
         from msgraph.generated.models.conditional_access_policy import (
             ConditionalAccessPolicy,
         )
 
+        request_config = request_configuration(
+            self.client.identity.conditional_access.policies.by_conditional_access_policy_id(
+                policy_id
+            ),
+            params,
+            "Patch",
+        )
         try:
             policy = graph_model_from_dict(data, ConditionalAccessPolicy)
-            request_config = self.client.identity.conditional_access.policies.by_conditional_access_policy_id(
-                policy_id
-            ).to_patch_request_configuration()
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
             native_response = await self.client.identity.conditional_access.policies.by_conditional_access_policy_id(
                 policy_id
             ).patch(policy, request_configuration=request_config)
@@ -647,16 +539,15 @@ class MicrosoftGraphApiAdmin(MicrosoftGraphApiBase):
         self, policy_id: str, params: dict | None = None
     ) -> dict[str, Any]:
         """Delete a conditional access policy."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
 
-        try:
-            request_config = self.client.identity.conditional_access.policies.by_conditional_access_policy_id(
+        request_config = request_configuration(
+            self.client.identity.conditional_access.policies.by_conditional_access_policy_id(
                 policy_id
-            ).to_delete_request_configuration()
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
+            ),
+            params,
+            "Delete",
+        )
+        try:
             native_response = await self.client.identity.conditional_access.policies.by_conditional_access_policy_id(
                 policy_id
             ).delete(request_configuration=request_config)
@@ -668,14 +559,11 @@ class MicrosoftGraphApiAdmin(MicrosoftGraphApiBase):
 
     async def list_access_reviews(self, params: dict | None = None) -> dict[str, Any]:
         """List access review definitions."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
 
+        request_config = request_configuration(
+            self.client.identity_governance.access_reviews.definitions, params
+        )
         try:
-            request_config = self.client.identity_governance.access_reviews.definitions.to_get_request_configuration()
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
             native_response = (
                 await self.client.identity_governance.access_reviews.definitions.get(
                     request_configuration=request_config
@@ -691,16 +579,14 @@ class MicrosoftGraphApiAdmin(MicrosoftGraphApiBase):
         self, review_id: str, params: dict | None = None
     ) -> dict[str, Any]:
         """Get a specific access review definition."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
 
-        try:
-            request_config = self.client.identity_governance.access_reviews.definitions.by_access_review_schedule_definition_id(
+        request_config = request_configuration(
+            self.client.identity_governance.access_reviews.definitions.by_access_review_schedule_definition_id(
                 review_id
-            ).to_get_request_configuration()
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
+            ),
+            params,
+        )
+        try:
             native_response = await self.client.identity_governance.access_reviews.definitions.by_access_review_schedule_definition_id(
                 review_id
             ).get(request_configuration=request_config)
@@ -714,14 +600,12 @@ class MicrosoftGraphApiAdmin(MicrosoftGraphApiBase):
         self, params: dict | None = None
     ) -> dict[str, Any]:
         """List entitlement management access packages."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
 
+        request_config = request_configuration(
+            self.client.identity_governance.entitlement_management.access_packages,
+            params,
+        )
         try:
-            request_config = self.client.identity_governance.entitlement_management.access_packages.to_get_request_configuration()
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
             native_response = await self.client.identity_governance.entitlement_management.access_packages.get(
                 request_configuration=request_config
             )
@@ -735,14 +619,11 @@ class MicrosoftGraphApiAdmin(MicrosoftGraphApiBase):
         self, params: dict | None = None
     ) -> dict[str, Any]:
         """List lifecycle management workflows."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
 
+        request_config = request_configuration(
+            self.client.identity_governance.lifecycle_workflows.workflows, params
+        )
         try:
-            request_config = self.client.identity_governance.lifecycle_workflows.workflows.to_get_request_configuration()
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
             native_response = (
                 await self.client.identity_governance.lifecycle_workflows.workflows.get(
                     request_configuration=request_config
@@ -756,14 +637,9 @@ class MicrosoftGraphApiAdmin(MicrosoftGraphApiBase):
 
     async def list_directory_roles(self, params: dict | None = None) -> dict[str, Any]:
         """List directory roles."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
 
+        request_config = request_configuration(self.client.directory_roles, params)
         try:
-            request_config = self.client.directory_roles.to_get_request_configuration()
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
             native_response = await self.client.directory_roles.get(
                 request_configuration=request_config
             )
@@ -777,16 +653,11 @@ class MicrosoftGraphApiAdmin(MicrosoftGraphApiBase):
         self, role_id: str, params: dict | None = None
     ) -> dict[str, Any]:
         """Get a specific directory role."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
 
+        request_config = request_configuration(
+            self.client.directory_roles.by_directory_role_id(role_id), params
+        )
         try:
-            request_config = self.client.directory_roles.by_directory_role_id(
-                role_id
-            ).to_get_request_configuration()
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
             native_response = await self.client.directory_roles.by_directory_role_id(
                 role_id
             ).get(request_configuration=request_config)
@@ -800,16 +671,11 @@ class MicrosoftGraphApiAdmin(MicrosoftGraphApiBase):
         self, params: dict | None = None
     ) -> dict[str, Any]:
         """List directory role templates."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
 
+        request_config = request_configuration(
+            self.client.directory_role_templates, params
+        )
         try:
-            request_config = (
-                self.client.directory_role_templates.to_get_request_configuration()
-            )
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
             native_response = await self.client.directory_role_templates.get(
                 request_configuration=request_config
             )
@@ -823,16 +689,11 @@ class MicrosoftGraphApiAdmin(MicrosoftGraphApiBase):
         self, params: dict | None = None
     ) -> dict[str, Any]:
         """Get the authorization policy."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
 
+        request_config = request_configuration(
+            self.client.policies.authorization_policy, params
+        )
         try:
-            request_config = (
-                self.client.policies.authorization_policy.to_get_request_configuration()
-            )
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
             native_response = await self.client.policies.authorization_policy.get(
                 request_configuration=request_config
             )
@@ -846,14 +707,11 @@ class MicrosoftGraphApiAdmin(MicrosoftGraphApiBase):
         self, params: dict | None = None
     ) -> dict[str, Any]:
         """Get the admin consent request policy."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
 
+        request_config = request_configuration(
+            self.client.policies.admin_consent_request_policy, params
+        )
         try:
-            request_config = self.client.policies.admin_consent_request_policy.to_get_request_configuration()
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
             native_response = (
                 await self.client.policies.admin_consent_request_policy.get(
                     request_configuration=request_config
@@ -867,14 +725,11 @@ class MicrosoftGraphApiAdmin(MicrosoftGraphApiBase):
 
     async def list_role_definitions(self, params: dict | None = None) -> dict[str, Any]:
         """List role definitions."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
 
+        request_config = request_configuration(
+            self.client.role_management.directory.role_definitions, params
+        )
         try:
-            request_config = self.client.role_management.directory.role_definitions.to_get_request_configuration()
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
             native_response = (
                 await self.client.role_management.directory.role_definitions.get(
                     request_configuration=request_config
@@ -890,16 +745,14 @@ class MicrosoftGraphApiAdmin(MicrosoftGraphApiBase):
         self, role_id: str, params: dict | None = None
     ) -> dict[str, Any]:
         """Get a specific role definition."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
 
-        try:
-            request_config = self.client.role_management.directory.role_definitions.by_unified_role_definition_id(
+        request_config = request_configuration(
+            self.client.role_management.directory.role_definitions.by_unified_role_definition_id(
                 role_id
-            ).to_get_request_configuration()
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
+            ),
+            params,
+        )
+        try:
             native_response = await self.client.role_management.directory.role_definitions.by_unified_role_definition_id(
                 role_id
             ).get(request_configuration=request_config)
@@ -911,14 +764,11 @@ class MicrosoftGraphApiAdmin(MicrosoftGraphApiBase):
 
     async def list_role_assignments(self, params: dict | None = None) -> dict[str, Any]:
         """List role assignments."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
 
+        request_config = request_configuration(
+            self.client.role_management.directory.role_assignments, params
+        )
         try:
-            request_config = self.client.role_management.directory.role_assignments.to_get_request_configuration()
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
             native_response = (
                 await self.client.role_management.directory.role_assignments.get(
                     request_configuration=request_config
@@ -934,16 +784,14 @@ class MicrosoftGraphApiAdmin(MicrosoftGraphApiBase):
         self, assignment_id: str, params: dict | None = None
     ) -> dict[str, Any]:
         """Get a specific role assignment."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
 
-        try:
-            request_config = self.client.role_management.directory.role_assignments.by_unified_role_assignment_id(
+        request_config = request_configuration(
+            self.client.role_management.directory.role_assignments.by_unified_role_assignment_id(
                 assignment_id
-            ).to_get_request_configuration()
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
+            ),
+            params,
+        )
+        try:
             native_response = await self.client.role_management.directory.role_assignments.by_unified_role_assignment_id(
                 assignment_id
             ).get(request_configuration=request_config)
@@ -960,19 +808,16 @@ class MicrosoftGraphApiAdmin(MicrosoftGraphApiBase):
         self, data: dict[str, Any], params: dict | None = None
     ) -> dict[str, Any]:
         """Create a role assignment."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
         from msgraph.generated.models.unified_role_assignment import (
             UnifiedRoleAssignment,
         )
 
+        request_config = request_configuration(
+            self.client.role_management.directory.role_assignments, params, "Post"
+        )
         try:
             assignment = graph_model_from_dict(
                 {"directoryScopeId": "/", **data}, UnifiedRoleAssignment
-            )
-            request_config = self.client.role_management.directory.role_assignments.to_post_request_configuration()
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
             )
             native_response = (
                 await self.client.role_management.directory.role_assignments.post(

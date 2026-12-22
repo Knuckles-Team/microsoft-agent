@@ -11,6 +11,7 @@ from microsoft_agent.api._graph_models import (
     decode_graph_base64,
     graph_model_from_dict,
 )
+from microsoft_agent.api._graph_requests import request_configuration
 from microsoft_agent.api.api_client_base import MicrosoftGraphApiBase
 from microsoft_agent.output_models import (
     DeviceConfiguration,
@@ -26,25 +27,8 @@ from microsoft_agent.tool_effects import http_verb
 class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
     async def get_me(self, params: dict | None = None) -> dict[str, Any]:
         """Get the current user."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
-        from msgraph.generated.users.item.user_item_request_builder import (
-            UserItemRequestBuilder,
-        )
 
-        query_params = UserItemRequestBuilder.UserItemRequestBuilderGetQueryParameters()
-        if params:
-            if "$select" in params:
-                query_params.select = params["$select"].split(",")
-            if "$expand" in params:
-                query_params.expand = params["$expand"].split(",")
-
-        request_config = (
-            UserItemRequestBuilder.UserItemRequestBuilderGetRequestConfiguration(
-                query_parameters=query_params,
-                options=[ResponseHandlerOption(NativeResponseHandler())],
-            )
-        )
+        request_config = request_configuration(self.client.me, params)
         try:
             native_response = await self.client.me.get(
                 request_configuration=request_config
@@ -61,19 +45,13 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
         self, data: dict[str, Any], params: dict | None = None
     ) -> dict[str, Any]:
         """Search query."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
         from msgraph.generated.search.query.query_post_request_body import (
             QueryPostRequestBody,
         )
 
+        request_config = request_configuration(self.client.search.query, params, "Post")
         try:
             body = graph_model_from_dict(data, QueryPostRequestBody)
-
-            request_config = self.client.search.query.to_post_request_configuration()
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
 
             native_response = await self.client.search.query.post(
                 body, request_configuration=request_config
@@ -88,16 +66,11 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
         self, org_id: str, params: dict | None = None
     ) -> dict[str, Any]:
         """Get organization branding."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
 
+        request_config = request_configuration(
+            self.client.organization.by_organization_id(org_id).branding, params
+        )
         try:
-            request_config = self.client.organization.by_organization_id(
-                org_id
-            ).branding.to_get_request_configuration()
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
             native_response = await self.client.organization.by_organization_id(
                 org_id
             ).branding.get(request_configuration=request_config)
@@ -113,20 +86,17 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
         self, org_id: str, data: dict[str, Any], params: dict | None = None
     ) -> dict[str, Any]:
         """Update organization branding."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
         from msgraph.generated.models.organizational_branding import (
             OrganizationalBranding,
         )
 
+        request_config = request_configuration(
+            self.client.organization.by_organization_id(org_id).branding,
+            params,
+            "Patch",
+        )
         try:
             branding = graph_model_from_dict(data, OrganizationalBranding)
-            request_config = self.client.organization.by_organization_id(
-                org_id
-            ).branding.to_patch_request_configuration()
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
             native_response = await self.client.organization.by_organization_id(
                 org_id
             ).branding.patch(branding, request_configuration=request_config)
@@ -140,14 +110,9 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
     # Closed model: an allowlist pick, never a raw upstream body.
     async def list_subscriptions(self, params: dict | None = None) -> dict[str, Any]:
         """List active webhook subscriptions."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
 
+        request_config = request_configuration(self.client.subscriptions, params)
         try:
-            request_config = self.client.subscriptions.to_get_request_configuration()
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
             native_response = await self.client.subscriptions.get(
                 request_configuration=request_config
             )
@@ -162,16 +127,11 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
         self, subscription_id: str, params: dict | None = None
     ) -> dict[str, Any]:
         """Get a specific subscription."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
 
+        request_config = request_configuration(
+            self.client.subscriptions.by_subscription_id(subscription_id), params
+        )
         try:
-            request_config = self.client.subscriptions.by_subscription_id(
-                subscription_id
-            ).to_get_request_configuration()
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
             native_response = await self.client.subscriptions.by_subscription_id(
                 subscription_id
             ).get(request_configuration=request_config)
@@ -186,16 +146,13 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
         self, data: dict[str, Any], params: dict | None = None
     ) -> dict[str, Any]:
         """Create a subscription for change notifications."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
         from msgraph.generated.models.subscription import Subscription
 
+        request_config = request_configuration(
+            self.client.subscriptions, params, "Post"
+        )
         try:
             subscription = graph_model_from_dict(data, Subscription)
-            request_config = self.client.subscriptions.to_post_request_configuration()
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
             native_response = await self.client.subscriptions.post(
                 subscription, request_configuration=request_config
             )
@@ -211,18 +168,15 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
         self, subscription_id: str, data: dict[str, Any], params: dict | None = None
     ) -> dict[str, Any]:
         """Update/renew a subscription."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
         from msgraph.generated.models.subscription import Subscription
 
+        request_config = request_configuration(
+            self.client.subscriptions.by_subscription_id(subscription_id),
+            params,
+            "Patch",
+        )
         try:
             subscription = graph_model_from_dict(data, Subscription)
-            request_config = self.client.subscriptions.by_subscription_id(
-                subscription_id
-            ).to_patch_request_configuration()
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
             native_response = await self.client.subscriptions.by_subscription_id(
                 subscription_id
             ).patch(subscription, request_configuration=request_config)
@@ -238,16 +192,13 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
         self, subscription_id: str, params: dict | None = None
     ) -> dict[str, Any]:
         """Delete a subscription."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
 
+        request_config = request_configuration(
+            self.client.subscriptions.by_subscription_id(subscription_id),
+            params,
+            "Delete",
+        )
         try:
-            request_config = self.client.subscriptions.by_subscription_id(
-                subscription_id
-            ).to_delete_request_configuration()
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
             native_response = await self.client.subscriptions.by_subscription_id(
                 subscription_id
             ).delete(request_configuration=request_config)
@@ -259,16 +210,11 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
 
     async def list_call_records(self, params: dict | None = None) -> dict[str, Any]:
         """List call records."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
 
+        request_config = request_configuration(
+            self.client.communications.call_records, params
+        )
         try:
-            request_config = (
-                self.client.communications.call_records.to_get_request_configuration()
-            )
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
             native_response = await self.client.communications.call_records.get(
                 request_configuration=request_config
             )
@@ -282,16 +228,11 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
         self, call_id: str, params: dict | None = None
     ) -> dict[str, Any]:
         """Get a specific call record."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
 
+        request_config = request_configuration(
+            self.client.communications.call_records.by_call_record_id(call_id), params
+        )
         try:
-            request_config = self.client.communications.call_records.by_call_record_id(
-                call_id
-            ).to_get_request_configuration()
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
             native_response = (
                 await self.client.communications.call_records.by_call_record_id(
                     call_id
@@ -309,18 +250,13 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
         self, data: dict[str, Any], params: dict | None = None
     ) -> dict[str, Any]:
         """Create an invitation for a guest user."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
         from msgraph.generated.models.invitation import Invitation
 
+        request_config = request_configuration(self.client.invitations, params, "Post")
         try:
             invitation = graph_model_from_dict(
                 {"inviteRedirectUrl": "https://myapps.microsoft.com", **data},
                 Invitation,
-            )
-            request_config = self.client.invitations.to_post_request_configuration()
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
             )
             native_response = await self.client.invitations.post(
                 invitation, request_configuration=request_config
@@ -333,16 +269,11 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
 
     async def list_secure_scores(self, params: dict | None = None) -> dict[str, Any]:
         """List secure scores."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
 
+        request_config = request_configuration(
+            self.client.security.secure_scores, params
+        )
         try:
-            request_config = (
-                self.client.security.secure_scores.to_get_request_configuration()
-            )
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
             native_response = await self.client.security.secure_scores.get(
                 request_configuration=request_config
             )
@@ -356,14 +287,11 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
         self, params: dict | None = None
     ) -> dict[str, Any]:
         """List threat intelligence hosts."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
 
+        request_config = request_configuration(
+            self.client.security.threat_intelligence.hosts, params
+        )
         try:
-            request_config = self.client.security.threat_intelligence.hosts.to_get_request_configuration()
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
             native_response = await self.client.security.threat_intelligence.hosts.get(
                 request_configuration=request_config
             )
@@ -377,16 +305,11 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
         self, host_id: str, params: dict | None = None
     ) -> dict[str, Any]:
         """Get a specific threat intelligence host."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
 
+        request_config = request_configuration(
+            self.client.security.threat_intelligence.hosts.by_host_id(host_id), params
+        )
         try:
-            request_config = self.client.security.threat_intelligence.hosts.by_host_id(
-                host_id
-            ).to_get_request_configuration()
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
             native_response = (
                 await self.client.security.threat_intelligence.hosts.by_host_id(
                     host_id
@@ -400,16 +323,9 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
 
     async def list_sign_in_logs(self, params: dict | None = None) -> dict[str, Any]:
         """List sign-in logs."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
 
+        request_config = request_configuration(self.client.audit_logs.sign_ins, params)
         try:
-            request_config = (
-                self.client.audit_logs.sign_ins.to_get_request_configuration()
-            )
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
             native_response = await self.client.audit_logs.sign_ins.get(
                 request_configuration=request_config
             )
@@ -425,16 +341,11 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
         self, sign_in_id: str, params: dict | None = None
     ) -> dict[str, Any]:
         """Get a specific sign-in log entry."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
 
+        request_config = request_configuration(
+            self.client.audit_logs.sign_ins.by_sign_in_id(sign_in_id), params
+        )
         try:
-            request_config = self.client.audit_logs.sign_ins.by_sign_in_id(
-                sign_in_id
-            ).to_get_request_configuration()
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
             native_response = await self.client.audit_logs.sign_ins.by_sign_in_id(
                 sign_in_id
             ).get(request_configuration=request_config)
@@ -448,16 +359,11 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
         self, params: dict | None = None
     ) -> dict[str, Any]:
         """List provisioning logs."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
 
+        request_config = request_configuration(
+            self.client.audit_logs.provisioning, params
+        )
         try:
-            request_config = (
-                self.client.audit_logs.provisioning.to_get_request_configuration()
-            )
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
             native_response = await self.client.audit_logs.provisioning.get(
                 request_configuration=request_config
             )
@@ -469,14 +375,9 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
 
     async def list_applications(self, params: dict | None = None) -> dict[str, Any]:
         """List app registrations."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
 
+        request_config = request_configuration(self.client.applications, params)
         try:
-            request_config = self.client.applications.to_get_request_configuration()
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
             native_response = await self.client.applications.get(
                 request_configuration=request_config
             )
@@ -490,16 +391,11 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
         self, app_id: str, params: dict | None = None
     ) -> dict[str, Any]:
         """Get a specific application."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
 
+        request_config = request_configuration(
+            self.client.applications.by_application_id(app_id), params
+        )
         try:
-            request_config = self.client.applications.by_application_id(
-                app_id
-            ).to_get_request_configuration()
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
             native_response = await self.client.applications.by_application_id(
                 app_id
             ).get(request_configuration=request_config)
@@ -516,16 +412,11 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
         self, data: dict[str, Any], params: dict | None = None
     ) -> dict[str, Any]:
         """Create an application registration."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
         from msgraph.generated.models.application import Application
 
+        request_config = request_configuration(self.client.applications, params, "Post")
         try:
             app = graph_model_from_dict(data, Application)
-            request_config = self.client.applications.to_post_request_configuration()
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
             native_response = await self.client.applications.post(
                 app, request_configuration=request_config
             )
@@ -541,18 +432,13 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
         self, app_id: str, data: dict[str, Any], params: dict | None = None
     ) -> dict[str, Any]:
         """Update an application."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
         from msgraph.generated.models.application import Application
 
+        request_config = request_configuration(
+            self.client.applications.by_application_id(app_id), params, "Patch"
+        )
         try:
             app = graph_model_from_dict(data, Application)
-            request_config = self.client.applications.by_application_id(
-                app_id
-            ).to_patch_request_configuration()
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
             native_response = await self.client.applications.by_application_id(
                 app_id
             ).patch(app, request_configuration=request_config)
@@ -568,16 +454,11 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
         self, app_id: str, params: dict | None = None
     ) -> dict[str, Any]:
         """Delete an application."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
 
+        request_config = request_configuration(
+            self.client.applications.by_application_id(app_id), params, "Delete"
+        )
         try:
-            request_config = self.client.applications.by_application_id(
-                app_id
-            ).to_delete_request_configuration()
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
             native_response = await self.client.applications.by_application_id(
                 app_id
             ).delete(request_configuration=request_config)
@@ -594,21 +475,18 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
         self, app_id: str, data: dict[str, Any], params: dict | None = None
     ) -> dict[str, Any]:
         """Add a password credential to an application."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
         from msgraph.generated.applications.item.add_password.add_password_post_request_body import (
             AddPasswordPostRequestBody,
         )
 
+        request_config = request_configuration(
+            self.client.applications.by_application_id(app_id).add_password,
+            params,
+            "Post",
+        )
         try:
             body = graph_model_from_dict(
                 {"passwordCredential": data}, AddPasswordPostRequestBody
-            )
-            request_config = self.client.applications.by_application_id(
-                app_id
-            ).add_password.to_post_request_configuration()
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
             )
             native_response = await self.client.applications.by_application_id(
                 app_id
@@ -625,20 +503,17 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
         self, app_id: str, data: dict[str, Any], params: dict | None = None
     ) -> dict[str, Any]:
         """Remove a password credential from an application."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
         from msgraph.generated.applications.item.remove_password.remove_password_post_request_body import (
             RemovePasswordPostRequestBody,
         )
 
+        request_config = request_configuration(
+            self.client.applications.by_application_id(app_id).remove_password,
+            params,
+            "Post",
+        )
         try:
             body = graph_model_from_dict(data, RemovePasswordPostRequestBody)
-            request_config = self.client.applications.by_application_id(
-                app_id
-            ).remove_password.to_post_request_configuration()
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
             native_response = await self.client.applications.by_application_id(
                 app_id
             ).remove_password.post(body, request_configuration=request_config)
@@ -652,16 +527,9 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
         self, params: dict | None = None
     ) -> dict[str, Any]:
         """List service principals."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
 
+        request_config = request_configuration(self.client.service_principals, params)
         try:
-            request_config = (
-                self.client.service_principals.to_get_request_configuration()
-            )
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
             native_response = await self.client.service_principals.get(
                 request_configuration=request_config
             )
@@ -675,16 +543,11 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
         self, sp_id: str, params: dict | None = None
     ) -> dict[str, Any]:
         """Get a specific service principal."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
 
+        request_config = request_configuration(
+            self.client.service_principals.by_service_principal_id(sp_id), params
+        )
         try:
-            request_config = self.client.service_principals.by_service_principal_id(
-                sp_id
-            ).to_get_request_configuration()
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
             native_response = (
                 await self.client.service_principals.by_service_principal_id(sp_id).get(
                     request_configuration=request_config
@@ -703,18 +566,13 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
         self, data: dict[str, Any], params: dict | None = None
     ) -> dict[str, Any]:
         """Create a service principal."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
         from msgraph.generated.models.service_principal import ServicePrincipal
 
+        request_config = request_configuration(
+            self.client.service_principals, params, "Post"
+        )
         try:
             sp = graph_model_from_dict(data, ServicePrincipal)
-            request_config = (
-                self.client.service_principals.to_post_request_configuration()
-            )
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
             native_response = await self.client.service_principals.post(
                 sp, request_configuration=request_config
             )
@@ -730,18 +588,15 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
         self, sp_id: str, data: dict[str, Any], params: dict | None = None
     ) -> dict[str, Any]:
         """Update a service principal."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
         from msgraph.generated.models.service_principal import ServicePrincipal
 
+        request_config = request_configuration(
+            self.client.service_principals.by_service_principal_id(sp_id),
+            params,
+            "Patch",
+        )
         try:
             sp = graph_model_from_dict(data, ServicePrincipal)
-            request_config = self.client.service_principals.by_service_principal_id(
-                sp_id
-            ).to_patch_request_configuration()
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
             native_response = (
                 await self.client.service_principals.by_service_principal_id(
                     sp_id
@@ -759,16 +614,13 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
         self, sp_id: str, params: dict | None = None
     ) -> dict[str, Any]:
         """Delete a service principal."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
 
+        request_config = request_configuration(
+            self.client.service_principals.by_service_principal_id(sp_id),
+            params,
+            "Delete",
+        )
         try:
-            request_config = self.client.service_principals.by_service_principal_id(
-                sp_id
-            ).to_delete_request_configuration()
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
             native_response = (
                 await self.client.service_principals.by_service_principal_id(
                     sp_id
@@ -782,14 +634,11 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
 
     async def list_risk_detections(self, params: dict | None = None) -> dict[str, Any]:
         """List risk detections."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
 
+        request_config = request_configuration(
+            self.client.identity_protection.risk_detections, params
+        )
         try:
-            request_config = self.client.identity_protection.risk_detections.to_get_request_configuration()
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
             native_response = await self.client.identity_protection.risk_detections.get(
                 request_configuration=request_config
             )
@@ -803,18 +652,14 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
         self, risk_id: str, params: dict | None = None
     ) -> dict[str, Any]:
         """Get a specific risk detection."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
 
+        request_config = request_configuration(
+            self.client.identity_protection.risk_detections.by_risk_detection_id(
+                risk_id
+            ),
+            params,
+        )
         try:
-            request_config = (
-                self.client.identity_protection.risk_detections.by_risk_detection_id(
-                    risk_id
-                ).to_get_request_configuration()
-            )
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
             native_response = await self.client.identity_protection.risk_detections.by_risk_detection_id(
                 risk_id
             ).get(request_configuration=request_config)
@@ -828,16 +673,9 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
         self, params: dict | None = None
     ) -> dict[str, Any]:
         """List directory objects."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
 
+        request_config = request_configuration(self.client.directory_objects, params)
         try:
-            request_config = (
-                self.client.directory_objects.to_get_request_configuration()
-            )
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
             native_response = await self.client.directory_objects.get(
                 request_configuration=request_config
             )
@@ -851,16 +689,11 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
         self, object_id: str, params: dict | None = None
     ) -> dict[str, Any]:
         """Get a specific directory object."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
 
+        request_config = request_configuration(
+            self.client.directory_objects.by_directory_object_id(object_id), params
+        )
         try:
-            request_config = self.client.directory_objects.by_directory_object_id(
-                object_id
-            ).to_get_request_configuration()
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
             native_response = (
                 await self.client.directory_objects.by_directory_object_id(
                     object_id
@@ -874,16 +707,11 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
 
     async def list_deleted_items(self, params: dict | None = None) -> dict[str, Any]:
         """List deleted directory items."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
 
+        request_config = request_configuration(
+            self.client.directory.deleted_items, params
+        )
         try:
-            request_config = (
-                self.client.directory.deleted_items.to_get_request_configuration()
-            )
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
             native_response = await self.client.directory.deleted_items.get(
                 request_configuration=request_config
             )
@@ -899,16 +727,15 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
         self, object_id: str, params: dict | None = None
     ) -> dict[str, Any]:
         """Restore a deleted directory item."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
 
-        try:
-            request_config = self.client.directory.deleted_items.by_directory_object_id(
+        request_config = request_configuration(
+            self.client.directory.deleted_items.by_directory_object_id(
                 object_id
-            ).graph_user.to_get_request_configuration()
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
+            ).restore,
+            params,
+            "Post",
+        )
+        try:
             native_response = (
                 await self.client.directory.deleted_items.by_directory_object_id(
                     object_id
@@ -924,14 +751,11 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
         self, params: dict | None = None
     ) -> dict[str, Any]:
         """List token lifetime policies."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
 
+        request_config = request_configuration(
+            self.client.policies.token_lifetime_policies, params
+        )
         try:
-            request_config = self.client.policies.token_lifetime_policies.to_get_request_configuration()
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
             native_response = await self.client.policies.token_lifetime_policies.get(
                 request_configuration=request_config
             )
@@ -945,14 +769,11 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
         self, params: dict | None = None
     ) -> dict[str, Any]:
         """List token issuance policies."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
 
+        request_config = request_configuration(
+            self.client.policies.token_issuance_policies, params
+        )
         try:
-            request_config = self.client.policies.token_issuance_policies.to_get_request_configuration()
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
             native_response = await self.client.policies.token_issuance_policies.get(
                 request_configuration=request_config
             )
@@ -964,14 +785,9 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
 
     async def list_devices(self, params: dict | None = None) -> dict[str, Any]:
         """List devices registered in the directory."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
 
+        request_config = request_configuration(self.client.devices, params)
         try:
-            request_config = self.client.devices.to_get_request_configuration()
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
             native_response = await self.client.devices.get(
                 request_configuration=request_config
             )
@@ -985,16 +801,11 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
         self, device_id: str, params: dict | None = None
     ) -> dict[str, Any]:
         """Get a specific device."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
 
+        request_config = request_configuration(
+            self.client.devices.by_device_id(device_id), params
+        )
         try:
-            request_config = self.client.devices.by_device_id(
-                device_id
-            ).to_get_request_configuration()
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
             native_response = await self.client.devices.by_device_id(device_id).get(
                 request_configuration=request_config
             )
@@ -1010,16 +821,11 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
         self, device_id: str, params: dict | None = None
     ) -> dict[str, Any]:
         """Delete a device."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
 
+        request_config = request_configuration(
+            self.client.devices.by_device_id(device_id), params, "Delete"
+        )
         try:
-            request_config = self.client.devices.by_device_id(
-                device_id
-            ).to_delete_request_configuration()
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
             native_response = await self.client.devices.by_device_id(device_id).delete(
                 request_configuration=request_config
             )
@@ -1031,14 +837,11 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
 
     async def list_managed_devices(self, params: dict | None = None) -> dict[str, Any]:
         """List managed devices."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
 
+        request_config = request_configuration(
+            self.client.device_management.managed_devices, params
+        )
         try:
-            request_config = self.client.device_management.managed_devices.to_get_request_configuration()
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
             native_response = await self.client.device_management.managed_devices.get(
                 request_configuration=request_config
             )
@@ -1052,18 +855,14 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
         self, device_id: str, params: dict | None = None
     ) -> dict[str, Any]:
         """Get a specific managed device."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
 
+        request_config = request_configuration(
+            self.client.device_management.managed_devices.by_managed_device_id(
+                device_id
+            ),
+            params,
+        )
         try:
-            request_config = (
-                self.client.device_management.managed_devices.by_managed_device_id(
-                    device_id
-                ).to_get_request_configuration()
-            )
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
             native_response = await self.client.device_management.managed_devices.by_managed_device_id(
                 device_id
             ).get(request_configuration=request_config)
@@ -1077,14 +876,11 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
         self, params: dict | None = None
     ) -> dict[str, Any]:
         """List device compliance policies."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
 
+        request_config = request_configuration(
+            self.client.device_management.device_compliance_policies, params
+        )
         try:
-            request_config = self.client.device_management.device_compliance_policies.to_get_request_configuration()
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
             native_response = (
                 await self.client.device_management.device_compliance_policies.get(
                     request_configuration=request_config
@@ -1102,14 +898,11 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
         self, params: dict | None = None
     ) -> dict[str, Any]:
         """List device configurations."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
 
+        request_config = request_configuration(
+            self.client.device_management.device_configurations, params
+        )
         try:
-            request_config = self.client.device_management.device_configurations.to_get_request_configuration()
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
             native_response = (
                 await self.client.device_management.device_configurations.get(
                     request_configuration=request_config
@@ -1127,21 +920,21 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
         self, device_id: str, params: dict | None = None
     ) -> dict[str, Any]:
         """Wipe a managed device."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
+        from msgraph.generated.device_management.managed_devices.item.wipe.wipe_post_request_body import (
+            WipePostRequestBody,
+        )
 
+        request_config = request_configuration(
+            self.client.device_management.managed_devices.by_managed_device_id(
+                device_id
+            ).wipe,
+            params,
+            "Post",
+        )
         try:
-            request_config = (
-                self.client.device_management.managed_devices.by_managed_device_id(
-                    device_id
-                ).wipe.to_post_request_configuration()
-            )
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
             native_response = await self.client.device_management.managed_devices.by_managed_device_id(
                 device_id
-            ).wipe.post(request_configuration=request_config)
+            ).wipe.post(WipePostRequestBody(), request_configuration=request_config)
             native_response.raise_for_status()
             return {"status": "wipe initiated"}
         except Exception as e:
@@ -1155,18 +948,15 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
         self, device_id: str, params: dict | None = None
     ) -> dict[str, Any]:
         """Retire a managed device."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
 
+        request_config = request_configuration(
+            self.client.device_management.managed_devices.by_managed_device_id(
+                device_id
+            ).retire,
+            params,
+            "Post",
+        )
         try:
-            request_config = (
-                self.client.device_management.managed_devices.by_managed_device_id(
-                    device_id
-                ).retire.to_post_request_configuration()
-            )
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
             native_response = await self.client.device_management.managed_devices.by_managed_device_id(
                 device_id
             ).retire.post(request_configuration=request_config)
@@ -1180,16 +970,9 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
         self, params: dict | None = None
     ) -> dict[str, Any]:
         """List education classes."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
 
+        request_config = request_configuration(self.client.education.classes, params)
         try:
-            request_config = (
-                self.client.education.classes.to_get_request_configuration()
-            )
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
             native_response = await self.client.education.classes.get(
                 request_configuration=request_config
             )
@@ -1203,16 +986,11 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
         self, class_id: str, params: dict | None = None
     ) -> dict[str, Any]:
         """Get a specific education class."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
 
+        request_config = request_configuration(
+            self.client.education.classes.by_education_class_id(class_id), params
+        )
         try:
-            request_config = self.client.education.classes.by_education_class_id(
-                class_id
-            ).to_get_request_configuration()
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
             native_response = await self.client.education.classes.by_education_class_id(
                 class_id
             ).get(request_configuration=request_config)
@@ -1226,16 +1004,9 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
         self, params: dict | None = None
     ) -> dict[str, Any]:
         """List education schools."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
 
+        request_config = request_configuration(self.client.education.schools, params)
         try:
-            request_config = (
-                self.client.education.schools.to_get_request_configuration()
-            )
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
             native_response = await self.client.education.schools.get(
                 request_configuration=request_config
             )
@@ -1249,16 +1020,11 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
         self, school_id: str, params: dict | None = None
     ) -> dict[str, Any]:
         """Get a specific education school."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
 
+        request_config = request_configuration(
+            self.client.education.schools.by_education_school_id(school_id), params
+        )
         try:
-            request_config = self.client.education.schools.by_education_school_id(
-                school_id
-            ).to_get_request_configuration()
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
             native_response = (
                 await self.client.education.schools.by_education_school_id(
                     school_id
@@ -1274,16 +1040,12 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
         self, class_id: str, params: dict | None = None
     ) -> dict[str, Any]:
         """List assignments for an education class."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
 
+        request_config = request_configuration(
+            self.client.education.classes.by_education_class_id(class_id).assignments,
+            params,
+        )
         try:
-            request_config = self.client.education.classes.by_education_class_id(
-                class_id
-            ).assignments.to_get_request_configuration()
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
             native_response = await self.client.education.classes.by_education_class_id(
                 class_id
             ).assignments.get(request_configuration=request_config)
@@ -1295,14 +1057,9 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
 
     async def list_agreements(self, params: dict | None = None) -> dict[str, Any]:
         """List agreements (terms of use)."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
 
+        request_config = request_configuration(self.client.agreements, params)
         try:
-            request_config = self.client.agreements.to_get_request_configuration()
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
             native_response = await self.client.agreements.get(
                 request_configuration=request_config
             )
@@ -1316,16 +1073,11 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
         self, agreement_id: str, params: dict | None = None
     ) -> dict[str, Any]:
         """Get a specific agreement."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
 
+        request_config = request_configuration(
+            self.client.agreements.by_agreement_id(agreement_id), params
+        )
         try:
-            request_config = self.client.agreements.by_agreement_id(
-                agreement_id
-            ).to_get_request_configuration()
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
             native_response = await self.client.agreements.by_agreement_id(
                 agreement_id
             ).get(request_configuration=request_config)
@@ -1341,10 +1093,9 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
         self, data: dict[str, Any], params: dict | None = None
     ) -> dict[str, Any]:
         """Create an agreement."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
         from msgraph.generated.models.agreement import Agreement
 
+        request_config = request_configuration(self.client.agreements, params, "Post")
         try:
             agreement = graph_model_from_dict(data, Agreement)
             files_data = data.get("files")
@@ -1366,10 +1117,6 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
                         agreement_file.file_data.data = decode_graph_base64(
                             file_data["data"], f"files[{index}].fileData.data"
                         )
-            request_config = self.client.agreements.to_post_request_configuration()
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
             native_response = await self.client.agreements.post(
                 agreement, request_configuration=request_config
             )
@@ -1385,16 +1132,11 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
         self, agreement_id: str, params: dict | None = None
     ) -> dict[str, Any]:
         """Delete an agreement."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
 
+        request_config = request_configuration(
+            self.client.agreements.by_agreement_id(agreement_id), params, "Delete"
+        )
         try:
-            request_config = self.client.agreements.by_agreement_id(
-                agreement_id
-            ).to_delete_request_configuration()
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
             native_response = await self.client.agreements.by_agreement_id(
                 agreement_id
             ).delete(request_configuration=request_config)
@@ -1406,16 +1148,9 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
 
     async def list_rooms(self, params: dict | None = None) -> dict[str, Any]:
         """List rooms."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
 
+        request_config = request_configuration(self.client.places.graph_room, params)
         try:
-            request_config = (
-                self.client.places.graph_room.to_get_request_configuration()
-            )
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
             native_response = await self.client.places.graph_room.get(
                 request_configuration=request_config
             )
@@ -1427,16 +1162,11 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
 
     async def list_room_lists(self, params: dict | None = None) -> dict[str, Any]:
         """List room lists."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
 
+        request_config = request_configuration(
+            self.client.places.graph_room_list, params
+        )
         try:
-            request_config = (
-                self.client.places.graph_room_list.to_get_request_configuration()
-            )
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
             native_response = await self.client.places.graph_room_list.get(
                 request_configuration=request_config
             )
@@ -1450,18 +1180,23 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
         self, place_id: str, params: dict | None = None
     ) -> dict[str, Any]:
         """Get a specific place."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
+        from kiota_abstractions.method import Method
+        from kiota_abstractions.request_information import RequestInformation
+        from msgraph.generated.models.place import Place
 
+        request_config = request_configuration(
+            self.client.places.by_place_id(place_id), params
+        )
         try:
-            request_config = self.client.places.by_place_id(
-                place_id
-            ).to_get_request_configuration()
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
+            # Graph serves this read; the generated SDK has no method for it.
+            place = self.client.places.by_place_id(place_id)
+            request_info = RequestInformation(
+                Method.GET, place.url_template, place.path_parameters
             )
-            native_response = await self.client.places.by_place_id(place_id).get(
-                request_configuration=request_config
+            request_info.configure(request_config)
+            request_info.headers.try_add("Accept", "application/json")
+            native_response = await place.request_adapter.send_async(
+                request_info, Place, {}
             )
             native_response.raise_for_status()
             return native_response.json()
@@ -1475,21 +1210,16 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
         self, place_id: str, data: dict[str, Any], params: dict | None = None
     ) -> dict[str, Any]:
         """Update a place."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
         from msgraph.generated.models.room import Room
 
+        request_config = request_configuration(
+            self.client.places.by_place_id(place_id), params, "Patch"
+        )
         try:
             room = graph_model_from_dict(data, Room)
-            request_config = self.client.places.by_place_id(
-                place_id
-            ).graph_room.to_patch_request_configuration()
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
+            native_response = await self.client.places.by_place_id(place_id).patch(
+                room, request_configuration=request_config
             )
-            native_response = await self.client.places.by_place_id(
-                place_id
-            ).graph_room.patch(room, request_configuration=request_config)
             native_response.raise_for_status()
             return native_response.json()
         except Exception as e:
@@ -1498,14 +1228,9 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
 
     async def list_printers(self, params: dict | None = None) -> dict[str, Any]:
         """List printers."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
 
+        request_config = request_configuration(self.client.print.printers, params)
         try:
-            request_config = self.client.print.printers.to_get_request_configuration()
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
             native_response = await self.client.print.printers.get(
                 request_configuration=request_config
             )
@@ -1519,16 +1244,11 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
         self, printer_id: str, params: dict | None = None
     ) -> dict[str, Any]:
         """Get a specific printer."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
 
+        request_config = request_configuration(
+            self.client.print.printers.by_printer_id(printer_id), params
+        )
         try:
-            request_config = self.client.print.printers.by_printer_id(
-                printer_id
-            ).to_get_request_configuration()
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
             native_response = await self.client.print.printers.by_printer_id(
                 printer_id
             ).get(request_configuration=request_config)
@@ -1542,16 +1262,11 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
         self, printer_id: str, params: dict | None = None
     ) -> dict[str, Any]:
         """List print jobs for a printer."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
 
+        request_config = request_configuration(
+            self.client.print.printers.by_printer_id(printer_id).jobs, params
+        )
         try:
-            request_config = self.client.print.printers.by_printer_id(
-                printer_id
-            ).jobs.to_get_request_configuration()
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
             native_response = await self.client.print.printers.by_printer_id(
                 printer_id
             ).jobs.get(request_configuration=request_config)
@@ -1567,18 +1282,13 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
         self, printer_id: str, data: dict[str, Any], params: dict | None = None
     ) -> dict[str, Any]:
         """Create a print job."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
         from msgraph.generated.models.print_job import PrintJob
 
+        request_config = request_configuration(
+            self.client.print.printers.by_printer_id(printer_id).jobs, params, "Post"
+        )
         try:
             job = graph_model_from_dict(data, PrintJob)
-            request_config = self.client.print.printers.by_printer_id(
-                printer_id
-            ).jobs.to_post_request_configuration()
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
             native_response = await self.client.print.printers.by_printer_id(
                 printer_id
             ).jobs.post(job, request_configuration=request_config)
@@ -1592,15 +1302,12 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
         self, params: dict | None = None
     ) -> dict[str, Any]:
         """List subject rights requests."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
 
+        request_config = request_configuration(
+            self.client.privacy.subject_rights_requests, params
+        )
         try:
-            request_config = self.client.privacy.subject_rights_requests.to_get_request_configuration()
             # timeout handled by client default
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
             native_response = await self.client.privacy.subject_rights_requests.get(
                 request_configuration=request_config
             )
@@ -1616,16 +1323,14 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
         self, request_id: str, params: dict | None = None
     ) -> dict[str, Any]:
         """Get a specific subject rights request."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
 
-        try:
-            request_config = self.client.privacy.subject_rights_requests.by_subject_rights_request_id(
+        request_config = request_configuration(
+            self.client.privacy.subject_rights_requests.by_subject_rights_request_id(
                 request_id
-            ).to_get_request_configuration()
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
+            ),
+            params,
+        )
+        try:
             native_response = await self.client.privacy.subject_rights_requests.by_subject_rights_request_id(
                 request_id
             ).get(request_configuration=request_config)
@@ -1641,17 +1346,14 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
         self, data: dict[str, Any], params: dict | None = None
     ) -> dict[str, Any]:
         """Create a subject rights request."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
         from msgraph.generated.models.subject_rights_request import SubjectRightsRequest
 
+        request_config = request_configuration(
+            self.client.privacy.subject_rights_requests, params, "Post"
+        )
         try:
             srr = graph_model_from_dict(data, SubjectRightsRequest)
-            request_config = self.client.privacy.subject_rights_requests.to_post_request_configuration()
             # timeout handled by client default
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
             native_response = await self.client.privacy.subject_rights_requests.post(
                 srr, request_configuration=request_config
             )
@@ -1665,16 +1367,11 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
         self, params: dict | None = None
     ) -> dict[str, Any]:
         """List booking businesses."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
 
+        request_config = request_configuration(
+            self.client.solutions.booking_businesses, params
+        )
         try:
-            request_config = (
-                self.client.solutions.booking_businesses.to_get_request_configuration()
-            )
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
             native_response = await self.client.solutions.booking_businesses.get(
                 request_configuration=request_config
             )
@@ -1688,18 +1385,14 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
         self, business_id: str, params: dict | None = None
     ) -> dict[str, Any]:
         """Get a specific booking business."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
 
+        request_config = request_configuration(
+            self.client.solutions.booking_businesses.by_booking_business_id(
+                business_id
+            ),
+            params,
+        )
         try:
-            request_config = (
-                self.client.solutions.booking_businesses.by_booking_business_id(
-                    business_id
-                ).to_get_request_configuration()
-            )
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
             native_response = (
                 await self.client.solutions.booking_businesses.by_booking_business_id(
                     business_id
@@ -1715,18 +1408,14 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
         self, business_id: str, params: dict | None = None
     ) -> dict[str, Any]:
         """List booking appointments for a business."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
 
+        request_config = request_configuration(
+            self.client.solutions.booking_businesses.by_booking_business_id(
+                business_id
+            ).appointments,
+            params,
+        )
         try:
-            request_config = (
-                self.client.solutions.booking_businesses.by_booking_business_id(
-                    business_id
-                ).appointments.to_get_request_configuration()
-            )
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
             native_response = (
                 await self.client.solutions.booking_businesses.by_booking_business_id(
                     business_id
@@ -1744,20 +1433,17 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
         self, business_id: str, data: dict[str, Any], params: dict | None = None
     ) -> dict[str, Any]:
         """Create a booking appointment."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
         from msgraph.generated.models.booking_appointment import BookingAppointment
 
+        request_config = request_configuration(
+            self.client.solutions.booking_businesses.by_booking_business_id(
+                business_id
+            ).appointments,
+            params,
+            "Post",
+        )
         try:
             appointment = graph_model_from_dict(data, BookingAppointment)
-            request_config = (
-                self.client.solutions.booking_businesses.by_booking_business_id(
-                    business_id
-                ).appointments.to_post_request_configuration()
-            )
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
             native_response = (
                 await self.client.solutions.booking_businesses.by_booking_business_id(
                     business_id
@@ -1775,14 +1461,11 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
         self, params: dict | None = None
     ) -> dict[str, Any]:
         """List learning providers."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
 
+        request_config = request_configuration(
+            self.client.employee_experience.learning_providers, params
+        )
         try:
-            request_config = self.client.employee_experience.learning_providers.to_get_request_configuration()
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
             native_response = (
                 await self.client.employee_experience.learning_providers.get(
                     request_configuration=request_config
@@ -1799,16 +1482,14 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
         self, provider_id: str, params: dict | None = None
     ) -> dict[str, Any]:
         """Get a specific learning provider."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
 
-        try:
-            request_config = self.client.employee_experience.learning_providers.by_learning_provider_id(
+        request_config = request_configuration(
+            self.client.employee_experience.learning_providers.by_learning_provider_id(
                 provider_id
-            ).to_get_request_configuration()
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
+            ),
+            params,
+        )
+        try:
             native_response = await self.client.employee_experience.learning_providers.by_learning_provider_id(
                 provider_id
             ).get(request_configuration=request_config)
@@ -1821,14 +1502,11 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
         self, params: dict | None = None
     ) -> dict[str, Any]:
         """List learning course activities for the current user."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
 
+        request_config = request_configuration(
+            self.client.me.employee_experience.learning_course_activities, params
+        )
         try:
-            request_config = self.client.me.employee_experience.learning_course_activities.to_get_request_configuration()
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
             native_response = (
                 await self.client.me.employee_experience.learning_course_activities.get(
                     request_configuration=request_config
@@ -1844,16 +1522,9 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
         self, params: dict | None = None
     ) -> dict[str, Any]:
         """List external connections."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
 
+        request_config = request_configuration(self.client.external.connections, params)
         try:
-            request_config = (
-                self.client.external.connections.to_get_request_configuration()
-            )
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
             native_response = await self.client.external.connections.get(
                 request_configuration=request_config
             )
@@ -1867,16 +1538,12 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
         self, connection_id: str, params: dict | None = None
     ) -> dict[str, Any]:
         """Get a specific external connection."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
 
+        request_config = request_configuration(
+            self.client.external.connections.by_external_connection_id(connection_id),
+            params,
+        )
         try:
-            request_config = self.client.external.connections.by_external_connection_id(
-                connection_id
-            ).to_get_request_configuration()
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
             native_response = (
                 await self.client.external.connections.by_external_connection_id(
                     connection_id
@@ -1894,20 +1561,15 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
         self, data: dict[str, Any], params: dict | None = None
     ) -> dict[str, Any]:
         """Create an external connection."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
         from msgraph.generated.models.external_connectors.external_connection import (
             ExternalConnection,
         )
 
+        request_config = request_configuration(
+            self.client.external.connections, params, "Post"
+        )
         try:
             conn = graph_model_from_dict(data, ExternalConnection)
-            request_config = (
-                self.client.external.connections.to_post_request_configuration()
-            )
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
             native_response = await self.client.external.connections.post(
                 conn, request_configuration=request_config
             )
@@ -1923,16 +1585,13 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
         self, connection_id: str, params: dict | None = None
     ) -> dict[str, Any]:
         """Delete an external connection."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
 
+        request_config = request_configuration(
+            self.client.external.connections.by_external_connection_id(connection_id),
+            params,
+            "Delete",
+        )
         try:
-            request_config = self.client.external.connections.by_external_connection_id(
-                connection_id
-            ).to_delete_request_configuration()
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
             native_response = (
                 await self.client.external.connections.by_external_connection_id(
                     connection_id
@@ -1948,18 +1607,13 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
         self, params: dict | None = None
     ) -> dict[str, Any]:
         """List sensitivity labels."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
 
+        request_config = request_configuration(
+            self.client.security.data_security_and_governance.sensitivity_labels, params
+        )
         try:
-            request_config = self.client.information_protection.policy.labels.to_get_request_configuration()
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
-            native_response = (
-                await self.client.information_protection.policy.labels.get(
-                    request_configuration=request_config
-                )
+            native_response = await self.client.security.data_security_and_governance.sensitivity_labels.get(
+                request_configuration=request_config
             )
             native_response.raise_for_status()
             return native_response.json()
@@ -1971,17 +1625,15 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
         self, label_id: str, params: dict | None = None
     ) -> dict[str, Any]:
         """Get a specific sensitivity label."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
 
-        try:
-            request_config = self.client.information_protection.policy.labels.by_information_protection_label_id(
+        request_config = request_configuration(
+            self.client.security.data_security_and_governance.sensitivity_labels.by_sensitivity_label_id(
                 label_id
-            ).to_get_request_configuration()
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
-            native_response = await self.client.information_protection.policy.labels.by_information_protection_label_id(
+            ),
+            params,
+        )
+        try:
+            native_response = await self.client.security.data_security_and_governance.sensitivity_labels.by_sensitivity_label_id(
                 label_id
             ).get(request_configuration=request_config)
             native_response.raise_for_status()
@@ -1994,14 +1646,11 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
         self, params: dict | None = None
     ) -> dict[str, Any]:
         """List delegated admin relationships."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
 
+        request_config = request_configuration(
+            self.client.tenant_relationships.delegated_admin_relationships, params
+        )
         try:
-            request_config = self.client.tenant_relationships.delegated_admin_relationships.to_get_request_configuration()
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
             native_response = await self.client.tenant_relationships.delegated_admin_relationships.get(
                 request_configuration=request_config
             )
@@ -2015,16 +1664,14 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
         self, rel_id: str, params: dict | None = None
     ) -> dict[str, Any]:
         """Get a specific delegated admin relationship."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
 
-        try:
-            request_config = self.client.tenant_relationships.delegated_admin_relationships.by_delegated_admin_relationship_id(
+        request_config = request_configuration(
+            self.client.tenant_relationships.delegated_admin_relationships.by_delegated_admin_relationship_id(
                 rel_id
-            ).to_get_request_configuration()
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
+            ),
+            params,
+        )
+        try:
             native_response = await self.client.tenant_relationships.delegated_admin_relationships.by_delegated_admin_relationship_id(
                 rel_id
             ).get(request_configuration=request_config)
@@ -2046,8 +1693,6 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
         size: int,
     ) -> dict[str, Any]:
         """Create the documented preauthenticated Universal Print upload session."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
         from msgraph.generated.models.print_document_upload_properties import (
             PrintDocumentUploadProperties,
         )
@@ -2068,10 +1713,7 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
                 .documents.by_print_document_id(print_document_id)
                 .create_upload_session
             )
-            request_config = create_session.to_post_request_configuration()
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
+            request_config = request_configuration(create_session, verb="Post")
             native_response = await create_session.post(
                 body, request_configuration=request_config
             )
@@ -2087,8 +1729,6 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
         self, printer_id: str, print_job_id: str
     ) -> dict[str, Any]:
         """Start an uploaded Universal Print job."""
-        from kiota_abstractions.native_response_handler import NativeResponseHandler
-        from kiota_http.middleware.options import ResponseHandlerOption
 
         try:
             start = (
@@ -2096,10 +1736,7 @@ class MicrosoftGraphApiOther(MicrosoftGraphApiBase):
                 .jobs.by_print_job_id(print_job_id)
                 .start
             )
-            request_config = start.to_post_request_configuration()
-            request_config.options.append(
-                ResponseHandlerOption(NativeResponseHandler())
-            )
+            request_config = request_configuration(start, verb="Post")
             native_response = await start.post(request_configuration=request_config)
             native_response.raise_for_status()
             return native_response.json()

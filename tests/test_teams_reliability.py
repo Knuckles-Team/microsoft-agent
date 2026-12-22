@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
@@ -27,7 +26,6 @@ def native_response(payload: dict) -> MagicMock:
 async def test_send_chat_message_sets_html_content_type() -> None:
     client = MagicMock()
     messages = client.chats.by_chat_id.return_value.messages
-    messages.to_post_request_configuration.return_value = SimpleNamespace(options=[])
     messages.post = AsyncMock(return_value=native_response({"id": "message-1"}))
     api = api_with_client(client)
 
@@ -59,7 +57,6 @@ async def test_send_channel_message_rejects_missing_content_without_network() ->
 async def test_channel_reply_uses_team_channel_message_replies_endpoint() -> None:
     client = MagicMock()
     replies = client.teams.by_team_id.return_value.channels.by_channel_id.return_value.messages.by_chat_message_id.return_value.replies
-    replies.to_post_request_configuration.return_value = SimpleNamespace(options=[])
     replies.post = AsyncMock(return_value=native_response({"id": "reply-1"}))
     api = api_with_client(client)
 
@@ -84,7 +81,6 @@ async def test_teams_message_mutations_preserve_complete_payload() -> None:
     channel_messages = client.teams.by_team_id.return_value.channels.by_channel_id.return_value.messages
     channel_replies = channel_messages.by_chat_message_id.return_value.replies
     for builder in (chat_messages, chat_replies, channel_messages, channel_replies):
-        builder.to_post_request_configuration.return_value = SimpleNamespace(options=[])
         builder.post = AsyncMock(return_value=native_response({"id": "message-1"}))
 
     data = {
